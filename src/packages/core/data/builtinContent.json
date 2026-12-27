@@ -1,0 +1,77 @@
+{
+  "timers": [
+    {
+      "id": "builtin-timer-tabata",
+      "name": "Tabata",
+      "phases": { "prepare": 10, "work": 20, "rest": 10, "cooldown": 30 },
+      "rounds": 8,
+      "cycles": 1
+    },
+    {
+      "id": "builtin-timer-emom",
+      "name": "One minute rounds",
+      "phases": { "prepare": 10, "work": 45, "rest": 15 },
+      "rounds": 10,
+      "cycles": 1
+    },
+    {
+      "id": "builtin-timer-circuit",
+      "name": "Circuit",
+      "phases": { "prepare": 10, "work": 40, "rest": 20, "restBetweenCycles": 60, "cooldown": 60 },
+      "rounds": 5,
+      "cycles": 3
+    }
+  ],
+  "exercises": [
+    {
+      "id": "builtin-exercise-pushup",
+      "name": "Push-up",
+      "categories": ["upper body", "arms"],
+      "demo": "pushup.gif",
+      "videoLink": "https://www.youtube.com/results?search_query=push+up+form",
+      "timerId": "builtin-timer-tabata"
+    },
+    {
+      "id": "builtin-exercise-squat",
+      "name": "Squat",
+      "categories": ["lower body", "legs", "butt"],
+      "demo": "squat.gif",
+      "videoLink": "https://www.youtube.com/results?search_query=bodyweight+squat+form",
+      "timerId": "builtin-timer-tabata"
+    },
+    {
+      "id": "builtin-exercise-plank",
+      "name": "Plank",
+      "categories": ["abs"],
+      "demo": "plank.gif",
+      "videoLink": "https://www.youtube.com/results?search_query=plank+form",
+      "timerId": "builtin-timer-emom"
+    },
+    {
+      "id": "builtin-exercise-jumping-jacks",
+      "name": "Jumping jacks",
+      "categories": ["cardio", "stamina"],
+      "demo": "jumping-jacks.gif",
+      "videoLink": "https://www.youtube.com/results?search_query=jumping+jacks+form"
+    }
+  ],
+  "guides": [
+    {
+      "id": "builtin-guide-full-body",
+      "name": "Full body starter",
+      "categories": ["upper body", "lower body", "abs"],
+      "exerciseIds": [
+        "builtin-exercise-jumping-jacks",
+        "builtin-exercise-squat",
+        "builtin-exercise-pushup",
+        "builtin-exercise-plank"
+      ]
+    },
+    {
+      "id": "builtin-guide-legs-butt",
+      "name": "Legs and butt",
+      "categories": ["legs", "butt"],
+      "exerciseIds": ["builtin-exercise-squat", "builtin-exercise-plank"]
+    }
+  ]
+}
