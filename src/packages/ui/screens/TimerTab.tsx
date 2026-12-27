@@ -7,10 +7,12 @@ import { TimerScreen } from "./TimerScreen";
 interface TimerTabProps {
   repository: Pick<CustomRepository<Timer>, "list" | "save">;
   newId: () => string;
+  favorites?: string[];
+  onToggleFavorite?: (id: string) => void;
 }
 
 /** Lists the Timers and opens the editor to create or edit one; storage failures are shown as text. */
-export function TimerTab({ repository, newId }: TimerTabProps) {
+export function TimerTab({ repository, newId, favorites, onToggleFavorite }: TimerTabProps) {
   const [timers, setTimers] = useState<Timer[]>([]);
   // `undefined`: the editor is closed; `null`: it creates a new Timer.
   const [editing, setEditing] = useState<Timer | null>();
@@ -45,7 +47,13 @@ export function TimerTab({ repository, newId }: TimerTabProps) {
       {editing !== undefined ? (
         <TimerEditor timer={editing ?? undefined} newId={newId} onSave={save} onCancel={() => setEditing(undefined)} />
       ) : (
-        <TimerScreen timers={timers} onNew={() => setEditing(null)} onEdit={setEditing} />
+        <TimerScreen
+          timers={timers}
+          onNew={() => setEditing(null)}
+          onEdit={setEditing}
+          favorites={favorites}
+          onToggleFavorite={onToggleFavorite}
+        />
       )}
     </View>
   );

@@ -58,3 +58,13 @@ describe("LibraryScreen", () => {
     expect(screen.getByText("No Exercises found")).toBeTruthy();
   });
 });
+
+describe("LibraryScreen Favorites", () => {
+  it("shows a heart on every Exercise and toggles it", async () => {
+    const onToggleFavorite = jest.fn();
+    await render(<LibraryScreen exercises={[pushup, plank]} favorites={["e3"]} onToggleFavorite={onToggleFavorite} />);
+    expect(screen.getByRole("button", { name: "Favorite Plank" }).props.accessibilityState).toEqual({ selected: true });
+    await fireEvent.press(screen.getByRole("button", { name: "Favorite Push-up" }));
+    expect(onToggleFavorite).toHaveBeenCalledWith("e1");
+  });
+});
