@@ -4,4 +4,5 @@ export * from "./models/domain";
 export * from "./repositories/customRepository";
 export * from "./repositories/libraryRepository";
 export * from "./services/builtinContent";
+export * from "./services/timerEngine";
 export * from "./services/validation";
