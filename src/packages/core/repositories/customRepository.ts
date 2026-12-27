@@ -1,5 +1,5 @@
 import type { KeyValueStorage } from "@abkworkout/platform";
-import type { Exercise, Guide, Timer } from "../models/domain";
+import type { Exercise, Guide, Origin, Timer } from "../models/domain";
 import { validateExercise, validateGuide, validateTimer } from "../services/validation";
 
 type Log = (message: string) => void;
@@ -32,16 +32,30 @@ async function readRaw(storage: KeyValueStorage, key: string, log: Log): Promise
   return [];
 }
 
+const CUSTOM: Origin = "custom";
+
+/** Runs the tasks one after the other, so overlapping read-modify-write calls cannot lose an update. */
+function createQueue(): <R>(task: () => Promise<R>) => Promise<R> {
+  let tail: Promise<unknown> = Promise.resolve();
+  return (task) => {
+    const result = tail.then(task);
+    tail = result.catch(() => undefined);
+    return result;
+  };
+}
+
 function writeRaw(storage: KeyValueStorage, key: string, items: unknown[]): Promise<void> {
   return storage.setItem(key, JSON.stringify(items));
 }
 
-function createRepository<T extends { id: string; origin: string }>(
+function createRepository<T extends { id: string; origin: Origin }>(
   storage: KeyValueStorage,
   key: string,
   validate: (item: T) => string[],
   log: Log,
 ): CustomRepository<T> {
+  const enqueue = createQueue();
+
   function errorsOf(item: T): string[] {
     try {
       return validate(item);
@@ -68,22 +82,26 @@ function createRepository<T extends { id: string; origin: string }>(
     },
     async save(item) {
       const errors = errorsOf(item);
-      if (item.origin !== "custom") errors.push("only a Custom item can be stored");
+      if (item.origin !== CUSTOM) errors.push("only a Custom item can be stored");
       if (errors.length > 0) throw new Error(errors.join("; "));
-      // Work on the raw list so a stored item that fails validation is kept, not lost.
-      const raw = await readRaw(storage, key, log);
-      const index = raw.findIndex((r) => (r as { id?: unknown } | null)?.id === item.id);
-      if (index === -1) raw.push(item);
-      else raw[index] = item;
-      await writeRaw(storage, key, raw);
+      await enqueue(async () => {
+        // Work on the raw list so a stored item that fails validation is kept, not lost.
+        const raw = await readRaw(storage, key, log);
+        const index = raw.findIndex((r) => (r as { id?: unknown } | null)?.id === item.id);
+        if (index === -1) raw.push(item);
+        else raw[index] = item;
+        await writeRaw(storage, key, raw);
+      });
     },
-    async remove(id) {
-      const raw = await readRaw(storage, key, log);
-      await writeRaw(
-        storage,
-        key,
-        raw.filter((r) => (r as { id?: unknown } | null)?.id !== id),
-      );
+    remove(id) {
+      return enqueue(async () => {
+        const raw = await readRaw(storage, key, log);
+        await writeRaw(
+          storage,
+          key,
+          raw.filter((r) => (r as { id?: unknown } | null)?.id !== id),
+        );
+      });
     },
   };
 }
@@ -110,18 +128,27 @@ export function createFavoritesRepository(storage: KeyValueStorage, log: Log): F
     return raw.filter((id): id is string => typeof id === "string");
   }
 
+  const enqueue = createQueue();
+
   return {
     list,
-    async add(id) {
-      const ids = await list();
-      if (!ids.includes(id)) await writeRaw(storage, KEYS.favorites, [...ids, id]);
+    add(id) {
+      return enqueue(async () => {
+        const ids = await list();
+        if (!ids.includes(id)) await writeRaw(storage, KEYS.favorites, [...ids, id]);
+      });
     },
-    async remove(id) {
-      await writeRaw(
-        storage,
-        KEYS.favorites,
-        (await list()).filter((favorite) => favorite !== id),
-      );
+    remove(id) {
+      return enqueue(async () => {
+        const ids = await list();
+        if (ids.includes(id)) {
+          await writeRaw(
+            storage,
+            KEYS.favorites,
+            ids.filter((favorite) => favorite !== id),
+          );
+        }
+      });
     },
   };
 }

@@ -109,6 +109,12 @@ describe("Custom repositories", () => {
     expect(logged).toHaveLength(1);
   });
 
+  it("does not lose an update when two saves overlap", async () => {
+    const repo = createTimerRepository(storage, log);
+    await Promise.all([repo.save(timer), repo.save({ ...timer, id: "t2" })]);
+    expect((await repo.list()).map((t) => t.id)).toEqual(["t1", "t2"]);
+  });
+
   it("keeps a skipped item in the storage when another item is saved", async () => {
     const broken = { ...timer, id: "t2", rounds: 0 };
     await storage.setItem("custom.timers", JSON.stringify([broken]));
@@ -127,5 +133,18 @@ describe("Favorites repository", () => {
     expect(await createFavoritesRepository(storage, () => undefined).list()).toEqual(["t1", "e1"]);
     await repo.remove("t1");
     expect(await repo.list()).toEqual(["e1"]);
+  });
+
+  it("does not write when removing an id that is not a Favorite", async () => {
+    const storage = new MemoryStorage();
+    const setItem = jest.spyOn(storage, "setItem");
+    await createFavoritesRepository(storage, () => undefined).remove("t1");
+    expect(setItem).not.toHaveBeenCalled();
+  });
+
+  it("does not lose a Favorite when two adds overlap", async () => {
+    const repo = createFavoritesRepository(new MemoryStorage(), () => undefined);
+    await Promise.all([repo.add("t1"), repo.add("e1")]);
+    expect(await repo.list()).toEqual(["t1", "e1"]);
   });
 });
