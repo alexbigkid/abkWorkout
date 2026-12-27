@@ -7,3 +7,4 @@ export * from "./screens/TimerEditor";
 export * from "./screens/TimerScreen";
 export * from "./screens/TimerTab";
 export * from "./screens/useFavorites";
+export * from "./screens/useWideLayout";

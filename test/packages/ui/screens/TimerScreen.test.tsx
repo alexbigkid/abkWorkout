@@ -1,3 +1,4 @@
+import { Dimensions, StyleSheet } from "react-native";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import type { Clock, Timer } from "@abkworkout/core";
@@ -137,5 +138,33 @@ describe("TimerScreen", () => {
     await fireEvent.press(screen.getByText("Start"));
     await advance(clock, 5 + 6 * 30);
     expect(screen.getByText("Finished")).toBeTruthy();
+  });
+});
+
+describe("TimerScreen on a tablet", () => {
+  const countdownSize = () => StyleSheet.flatten(screen.getByText("0:05").props.style).fontSize;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  afterEach(() => {
+    Dimensions.set({ window: { width: 750, height: 1334, scale: 2, fontScale: 1 } });
+  });
+
+  async function startCircuit() {
+    await render(<TimerScreen timers={[circuit]} clock={new FakeClock()} />);
+    await fireEvent.press(screen.getByText("Circuit"));
+    await fireEvent.press(screen.getByText("Start"));
+  }
+
+  it("shows a larger countdown than on a phone", async () => {
+    await startCircuit();
+    const phoneSize = countdownSize();
+    await screen.unmount();
+
+    Dimensions.set({ window: { width: 1024, height: 768, scale: 2, fontScale: 1 } });
+    await startCircuit();
+    expect(countdownSize()).toBeGreaterThan(phoneSize);
   });
 });

@@ -8,6 +8,7 @@ import {
 } from "@abkworkout/core";
 import { useState } from "react";
 import { FavoriteButton } from "./FavoriteButton";
+import { useWideLayout } from "./useWideLayout";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 interface GuidesScreenProps {
@@ -52,6 +53,7 @@ export function GuidesScreen({
   onToggleFavorite,
   newId = defaultNewId,
 }: GuidesScreenProps) {
+  const wide = useWideLayout();
   const [view, setView] = useState<Mode>({ kind: "list" });
   const nameOf = (id: string) => exercises.find((exercise) => exercise.id === id)?.name ?? id;
   const toList = () => setView({ kind: "list" });
@@ -64,50 +66,32 @@ export function GuidesScreen({
       />
     ) : null;
 
-  if (view.kind === "detail") {
-    const { guide } = view;
-    return (
-      <ScrollView contentContainerStyle={styles.screen}>
-        <Button label="Back" onPress={toList} />
-        <Text style={styles.title}>{guide.name}</Text>
-        {heart(guide)}
-        <Text style={styles.muted}>{guide.categories.join(", ")}</Text>
-        {guide.exerciseIds.map((id, index) => (
-          <Text key={`${id}-${index}`} style={styles.itemText}>{`${index + 1}. ${nameOf(id)}`}</Text>
-        ))}
-        {guide.origin === "custom" && (
-          <View style={styles.row}>
-            <Button label="Edit" onPress={() => setView({ kind: "edit", guide })} />
-            <Button
-              label="Delete"
-              onPress={() => {
-                onDelete(guide.id);
-                toList();
-              }}
-            />
-          </View>
-        )}
-      </ScrollView>
-    );
-  }
-
-  if (view.kind === "edit") {
-    return (
-      <GuideEditor
-        guide={view.guide}
-        exercises={exercises}
-        nameOf={nameOf}
-        onCancel={toList}
-        onSave={(guide) => {
-          onSave(guide);
-          toList();
-        }}
-      />
-    );
-  }
-
-  return (
+  const detailOf = (guide: Guide) => (
     <ScrollView contentContainerStyle={styles.screen}>
+      {wide ? null : <Button label="Back" onPress={toList} />}
+      <Text style={styles.title}>{guide.name}</Text>
+      {heart(guide)}
+      <Text style={styles.muted}>{guide.categories.join(", ")}</Text>
+      {guide.exerciseIds.map((id, index) => (
+        <Text key={`${id}-${index}`} style={styles.itemText}>{`${index + 1}. ${nameOf(id)}`}</Text>
+      ))}
+      {guide.origin === "custom" && (
+        <View style={styles.row}>
+          <Button label="Edit" onPress={() => setView({ kind: "edit", guide })} />
+          <Button
+            label="Delete"
+            onPress={() => {
+              onDelete(guide.id);
+              toList();
+            }}
+          />
+        </View>
+      )}
+    </ScrollView>
+  );
+
+  const list = (
+    <ScrollView style={wide ? styles.listPane : undefined} contentContainerStyle={styles.screen}>
       <Button label="New Guide" onPress={() => setView({ kind: "edit", guide: newGuide(newId()) })} />
       {groupGuidesByCategory(guides).map(({ category, guides: inCategory }) => (
         <View key={category}>
@@ -123,6 +107,32 @@ export function GuidesScreen({
         </View>
       ))}
     </ScrollView>
+  );
+
+  const pane =
+    view.kind === "detail" ? (
+      detailOf(view.guide)
+    ) : view.kind === "edit" ? (
+      <GuideEditor
+        key={view.guide.id}
+        guide={view.guide}
+        exercises={exercises}
+        nameOf={nameOf}
+        onCancel={toList}
+        onSave={(guide) => {
+          onSave(guide);
+          toList();
+        }}
+      />
+    ) : null;
+
+  if (!wide) return pane ?? list;
+
+  return (
+    <View style={styles.wide}>
+      {list}
+      <View style={styles.detailPane}>{pane ?? <Text style={styles.muted}>Select a Guide</Text>}</View>
+    </View>
   );
 }
 
@@ -218,6 +228,9 @@ function GuideEditor({ guide, exercises, nameOf, onSave, onCancel }: GuideEditor
 
 const styles = StyleSheet.create({
   screen: { padding: 16, gap: 12 },
+  wide: { flex: 1, flexDirection: "row" },
+  listPane: { flex: 1, borderRightWidth: 1, borderColor: "#ccc" },
+  detailPane: { flex: 1 },
   title: { fontSize: 24, fontWeight: "bold" },
   muted: { color: "#666" },
   heading: { fontSize: 16, fontWeight: "bold", textTransform: "capitalize", marginTop: 8 },

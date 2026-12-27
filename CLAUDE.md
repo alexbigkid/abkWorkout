@@ -37,6 +37,8 @@ Every command runs through `just`; add a recipe first if one is missing. Run `ju
 | `just setup` | Install the JS dependencies |
 | `just start` | Start the Expo dev server (press `i` for iOS, `a` for Android) |
 | `just run-ios` / `just run-android` | Build and run on the simulator / emulator |
+| `just run-ipad [device]` | Build and run on an iPad simulator (default `iPad Pro 13-inch (M5)`) |
+| `just run-android-tablet [avd]` | Build and run on an Android tablet emulator (default `Pixel_Tablet_API_37`); create that AVD once in Android Studio (Device Manager, Pixel Tablet, API 37), the machine only has the phone AVD `Medium_Phone_API_37.0` |
 | `just test` | Unit tests (Jest) |
 | `just typecheck` | `tsc -b` over all packages |
 | `just lint` | ESLint |

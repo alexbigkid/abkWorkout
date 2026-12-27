@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { FavoriteButton } from "./FavoriteButton";
 import { PHASE_LABELS } from "./phaseLabels";
+import { useWideLayout } from "./useWideLayout";
 
 const TICK_MS = 200;
 
@@ -35,6 +36,7 @@ interface TimerScreenProps {
 
 /** Lists the Timers; the picked one runs with a countdown, Phase, Round and Cycle, and the screen stays awake. */
 export function TimerScreen({ timers, clock = Date, onNew, onEdit, favorites = [], onToggleFavorite }: TimerScreenProps) {
+  const wide = useWideLayout();
   const [picked, setPicked] = useState<{ timer: Timer; engine: TimerEngine }>();
   const [, setTick] = useState(0);
   const redraw = () => setTick((tick) => tick + 1);
@@ -91,8 +93,8 @@ export function TimerScreen({ timers, clock = Date, onNew, onEdit, favorites = [
     <View style={styles.screen}>
       <Text style={styles.name}>{timer.name}</Text>
       {state.status === "finished" ? <Text style={styles.phase}>Finished</Text> : null}
-      {active && state.phase ? <Text style={styles.phase}>{PHASE_LABELS[state.phase]}</Text> : null}
-      {active ? <Text style={styles.countdown}>{formatTime(state.timeLeft)}</Text> : null}
+      {active && state.phase ? <Text style={[styles.phase, wide && styles.phaseWide]}>{PHASE_LABELS[state.phase]}</Text> : null}
+      {active ? <Text style={[styles.countdown, wide && styles.countdownWide]}>{formatTime(state.timeLeft)}</Text> : null}
       {active && state.round > 0 ? <Text>{`Round ${state.round} of ${timer.rounds}`}</Text> : null}
       {active && state.cycle > 0 ? <Text>{`Cycle ${state.cycle} of ${timer.cycles}`}</Text> : null}
       <View style={styles.buttons}>
@@ -118,6 +120,8 @@ const styles = StyleSheet.create({
   itemText: { fontSize: 18 },
   name: { fontSize: 20, fontWeight: "600" },
   phase: { fontSize: 28 },
+  phaseWide: { fontSize: 44 },
+  countdownWide: { fontSize: 180 },
   countdown: { fontSize: 96, fontWeight: "700", fontVariant: ["tabular-nums"] },
   buttons: { flexDirection: "row", gap: 16, marginTop: 24 },
   button: { paddingHorizontal: 24, paddingVertical: 14, borderRadius: 8, backgroundColor: "#222" },
