@@ -1,13 +1,17 @@
 import { CATEGORIES, type Category, type Exercise, filterExercises } from "@abkworkout/core";
 import { useState } from "react";
+import { FavoriteButton } from "./FavoriteButton";
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 interface LibraryScreenProps {
   exercises: Exercise[];
+  /** The Favorite ids; with `onToggleFavorite` every Exercise gets a heart. */
+  favorites?: string[];
+  onToggleFavorite?: (id: string) => void;
 }
 
 /** Lists the Exercises of the Library with a name search and a Category filter. */
-export function LibraryScreen({ exercises }: LibraryScreenProps) {
+export function LibraryScreen({ exercises, favorites = [], onToggleFavorite }: LibraryScreenProps) {
   const [query, setQuery] = useState("");
   const [categories, setCategories] = useState<Category[]>([]);
 
@@ -38,8 +42,17 @@ export function LibraryScreen({ exercises }: LibraryScreenProps) {
         ListEmptyComponent={<Text style={styles.empty}>No Exercises found</Text>}
         renderItem={({ item: exercise }) => (
           <View style={styles.item}>
-            <Text style={styles.itemText}>{exercise.name}</Text>
-            <Text style={styles.itemCategories}>{exercise.categories.join(", ")}</Text>
+            <View style={styles.itemInfo}>
+              <Text style={styles.itemText}>{exercise.name}</Text>
+              <Text style={styles.itemCategories}>{exercise.categories.join(", ")}</Text>
+            </View>
+            {onToggleFavorite ? (
+              <FavoriteButton
+                name={exercise.name}
+                isFavorite={favorites.includes(exercise.id)}
+                onToggle={() => onToggleFavorite(exercise.id)}
+              />
+            ) : null}
           </View>
         )}
       />
@@ -54,7 +67,8 @@ const styles = StyleSheet.create({
   chip: { paddingHorizontal: 12, paddingVertical: 6, borderWidth: 1, borderRadius: 16 },
   chipOn: { backgroundColor: "#222" },
   chipTextOn: { color: "#fff" },
-  item: { paddingVertical: 12, borderBottomWidth: 1, borderColor: "#ccc" },
+  item: { flexDirection: "row", alignItems: "center", paddingVertical: 12, borderBottomWidth: 1, borderColor: "#ccc" },
+  itemInfo: { flex: 1 },
   itemText: { fontSize: 18 },
   itemCategories: { color: "#666" },
   empty: { textAlign: "center", marginTop: 24 },

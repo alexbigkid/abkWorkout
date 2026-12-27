@@ -2,6 +2,7 @@ import { type Clock, type Timer, TimerEngine } from "@abkworkout/core";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { FavoriteButton } from "./FavoriteButton";
 import { PHASE_LABELS } from "./phaseLabels";
 
 const TICK_MS = 200;
@@ -27,10 +28,13 @@ interface TimerScreenProps {
   onNew?: () => void;
   /** Shows an Edit button on every Timer when given. */
   onEdit?: (timer: Timer) => void;
+  /** The Favorite ids; with `onToggleFavorite` every Timer gets a heart. */
+  favorites?: string[];
+  onToggleFavorite?: (id: string) => void;
 }
 
 /** Lists the Timers; the picked one runs with a countdown, Phase, Round and Cycle, and the screen stays awake. */
-export function TimerScreen({ timers, clock = Date, onNew, onEdit }: TimerScreenProps) {
+export function TimerScreen({ timers, clock = Date, onNew, onEdit, favorites = [], onToggleFavorite }: TimerScreenProps) {
   const [picked, setPicked] = useState<{ timer: Timer; engine: TimerEngine }>();
   const [, setTick] = useState(0);
   const redraw = () => setTick((tick) => tick + 1);
@@ -67,6 +71,13 @@ export function TimerScreen({ timers, clock = Date, onNew, onEdit }: TimerScreen
             <Pressable accessibilityRole="button" onPress={() => setPicked({ timer: item, engine: new TimerEngine(item, clock) })} style={styles.item}>
               <Text style={styles.itemText}>{item.name}</Text>
             </Pressable>
+            {onToggleFavorite ? (
+              <FavoriteButton
+                name={item.name}
+                isFavorite={favorites.includes(item.id)}
+                onToggle={() => onToggleFavorite(item.id)}
+              />
+            ) : null}
             {onEdit ? <Button label="Edit" accessibilityLabel={`Edit ${item.name}`} onPress={() => onEdit(item)} /> : null}
           </View>
         ))}

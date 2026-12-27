@@ -1,25 +1,34 @@
-import { type Exercise, builtinContent, createExerciseRepository, withBuiltin } from "@abkworkout/core";
+import {
+  type Exercise,
+  builtinContent,
+  createExerciseRepository,
+  createFavoritesRepository,
+  withBuiltin,
+} from "@abkworkout/core";
 import { nativeStorage } from "@abkworkout/platform";
-import { LibraryScreen } from "@abkworkout/ui";
+import { LibraryScreen, useFavorites } from "@abkworkout/ui";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 
 const ignoreLog = () => undefined;
 const exerciseRepository = withBuiltin(builtinContent.exercises, createExerciseRepository(nativeStorage, ignoreLog));
+const favoritesRepository = createFavoritesRepository(nativeStorage, ignoreLog);
 
 export default function LibraryTab() {
   const [exercises, setExercises] = useState<Exercise[]>(builtinContent.exercises);
+  const { favorites, reload: reloadFavorites, toggle } = useFavorites(favoritesRepository);
 
   // Reload on every visit so a new Custom Exercise shows up.
   useFocusEffect(
     useCallback(() => {
+      reloadFavorites();
       // On a storage failure the Library keeps showing the list it already has.
       exerciseRepository
         .list()
         .then(setExercises)
         .catch(() => undefined);
-    }, []),
+    }, [reloadFavorites]),
   );
 
-  return <LibraryScreen exercises={exercises} />;
+  return <LibraryScreen exercises={exercises} favorites={favorites} onToggleFavorite={toggle} />;
 }
