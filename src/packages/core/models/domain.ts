@@ -19,9 +19,10 @@ export const PHASE_NAMES = [
   "cooldown",
 ] as const;
 
+/** The name of a Phase of a Timer; `Phases` holds the duration of each Phase. */
 export type PhaseName = (typeof PHASE_NAMES)[number];
 
-/** Whether an item ships with the app (Built-in) or was created by the user (Custom). */
+/** Built-in ("builtin") ships with the app; Custom ("custom") was created by the user. */
 export type Origin = "builtin" | "custom";
 
 /** Phase durations in seconds; a Phase that is left out is not in the object. */

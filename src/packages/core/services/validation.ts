@@ -45,6 +45,8 @@ export function validateExercise(exercise: Exercise): Errors {
   const errors: Errors = [];
   checkName(exercise.name, errors);
   checkCategories(exercise.categories, errors);
+  if (exercise.demo.trim() === "") errors.push("demo must not be empty");
+  if (exercise.videoLink.trim() === "") errors.push("videoLink must not be empty");
   if (exercise.timerId === "") errors.push("Timer id must not be empty");
   return errors;
 }

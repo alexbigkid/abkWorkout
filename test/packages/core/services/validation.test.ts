@@ -47,12 +47,24 @@ describe("validateTimer", () => {
     expect(validateTimer({ ...validTimer, phases: { work: 30 } })).toEqual([]);
   });
 
+  it("accepts a Phase duration of exactly 0", () => {
+    expect(validateTimer({ ...validTimer, phases: { work: 0 } })).toEqual([]);
+  });
+
+  it("reports which rules a Timer breaks", () => {
+    expect(validateTimer({ ...validTimer, phases: { work: -1 }, cycles: 1.5 })).toEqual([
+      "work duration must be a number of at least 0",
+      "Cycles must be a whole number of at least 1",
+    ]);
+  });
+
   it.each([
     ["negative duration", { ...validTimer, phases: { work: -1 } }],
     ["non-finite duration", { ...validTimer, phases: { rest: Number.NaN } }],
     ["zero Rounds", { ...validTimer, rounds: 0 }],
     ["zero Cycles", { ...validTimer, cycles: 0 }],
     ["fractional Rounds", { ...validTimer, rounds: 1.5 }],
+    ["fractional Cycles", { ...validTimer, cycles: 2.5 }],
     ["empty name", { ...validTimer, name: " " }],
   ])("rejects a Timer with %s", (_label, timer) => {
     expect(validateTimer(timer)).not.toEqual([]);
@@ -72,6 +84,8 @@ describe("validateExercise", () => {
     ["empty name", { ...validExercise, name: "" }],
     ["unknown Category", { ...validExercise, categories: ["flying"] }],
     ["no Category", { ...validExercise, categories: [] }],
+    ["empty demo", { ...validExercise, demo: "" }],
+    ["empty videoLink", { ...validExercise, videoLink: " " }],
     ["empty Timer id", { ...validExercise, timerId: "" }],
   ])("rejects an Exercise with %s", (_label, exercise) => {
     expect(validateExercise(exercise as Exercise)).not.toEqual([]);
