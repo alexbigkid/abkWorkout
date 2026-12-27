@@ -24,6 +24,8 @@ const circuit: Timer = {
   cycles: 3,
 };
 
+const sprints: Timer = { ...circuit, id: "t2", name: "Sprints" };
+
 async function advance(clock: FakeClock, seconds: number): Promise<void> {
   clock.time += seconds * 1000;
   await act(async () => {
@@ -38,7 +40,7 @@ describe("TimerScreen", () => {
     jest.useFakeTimers();
     jest.clearAllMocks();
     clock = new FakeClock();
-    await render(<TimerScreen timers={[circuit]} clock={clock} />);
+    await render(<TimerScreen timers={[circuit, sprints]} clock={clock} />);
     await fireEvent.press(screen.getByText("Circuit"));
   });
 
@@ -84,6 +86,37 @@ describe("TimerScreen", () => {
 
     await fireEvent.press(screen.getByText("Stop"));
     expect(deactivateKeepAwake).toHaveBeenCalled();
+  });
+
+  it("keeps the screen awake while the Timer is paused", async () => {
+    await fireEvent.press(screen.getByText("Start"));
+    await fireEvent.press(screen.getByText("Pause"));
+    expect(deactivateKeepAwake).not.toHaveBeenCalled();
+
+    await fireEvent.press(screen.getByText("Stop"));
+    expect(deactivateKeepAwake).toHaveBeenCalled();
+  });
+
+  it("goes back to the Timer list with Change Timer and picks another Timer", async () => {
+    await fireEvent.press(screen.getByText("Change Timer"));
+    await fireEvent.press(screen.getByText("Sprints"));
+    expect(screen.getByText("Start")).toBeTruthy();
+    expect(screen.getByText("Sprints")).toBeTruthy();
+  });
+
+  it("offers Change Timer only while idle or finished", async () => {
+    await fireEvent.press(screen.getByText("Start"));
+    expect(screen.queryByText("Change Timer")).toBeNull();
+  });
+
+  it("starts again after Finished", async () => {
+    await fireEvent.press(screen.getByText("Start"));
+    await advance(clock, 5 + 6 * 30);
+    expect(screen.getByText("Finished")).toBeTruthy();
+    expect(screen.getByText("Change Timer")).toBeTruthy();
+
+    await fireEvent.press(screen.getByText("Start"));
+    expect(screen.getByText("Prepare")).toBeTruthy();
   });
 
   it("shows Finished when all Phases are done", async () => {

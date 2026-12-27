@@ -41,15 +41,21 @@ export function TimerScreen({ timers, clock = Date }: TimerScreenProps) {
   const state = picked?.engine.getState();
   const running = state?.status === "running";
 
+  const active = state?.status === "running" || state?.status === "paused";
+
   useEffect(() => {
     if (!running) return;
     const interval = setInterval(redraw, TICK_MS);
+    return () => clearInterval(interval);
+  }, [running]);
+
+  useEffect(() => {
+    if (!active) return;
     void activateKeepAwakeAsync();
     return () => {
-      clearInterval(interval);
       void deactivateKeepAwake();
     };
-  }, [running]);
+  }, [active]);
 
   const run = (action: "start" | "pause" | "resume" | "stop") => {
     picked?.engine[action]();
@@ -69,7 +75,6 @@ export function TimerScreen({ timers, clock = Date }: TimerScreenProps) {
   }
 
   const { timer } = picked;
-  const active = state.status === "running" || state.status === "paused";
   return (
     <View style={styles.screen}>
       <Text style={styles.name}>{timer.name}</Text>
@@ -84,7 +89,10 @@ export function TimerScreen({ timers, clock = Date }: TimerScreenProps) {
         {active ? (
           <Button label="Stop" onPress={() => run("stop")} />
         ) : (
-          <Button label="Start" onPress={() => run("start")} />
+          <>
+            <Button label="Start" onPress={() => run("start")} />
+            <Button label="Change Timer" onPress={() => setPicked(undefined)} />
+          </>
         )}
       </View>
     </View>
