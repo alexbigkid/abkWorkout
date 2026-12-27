@@ -2,4 +2,6 @@ export const PACKAGE_NAME = "@abkworkout/core";
 
 export * from "./models/domain";
 export * from "./repositories/customRepository";
+export * from "./repositories/libraryRepository";
+export * from "./services/builtinContent";
 export * from "./services/validation";

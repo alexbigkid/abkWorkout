@@ -6,7 +6,7 @@
     "outDir": "dist",
     "rootDir": ".."
   },
-  "include": ["**/*.ts", "**/*.tsx"],
+  "include": ["**/*.ts", "**/*.tsx", "../src/packages/core/data/*.json"],
   "exclude": ["dist", "node_modules"],
   "references": [
     { "path": "../src/packages/core" },
