@@ -1,0 +1,204 @@
+import {
+  CATEGORIES,
+  type Category,
+  type Exercise,
+  type Guide,
+  groupGuidesByCategory,
+  validateGuide,
+} from "@abkworkout/core";
+import { useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+
+interface GuidesScreenProps {
+  guides: Guide[];
+  exercises: Exercise[];
+  onSave: (guide: Guide) => void;
+  onDelete: (id: string) => void;
+}
+
+type Mode = { kind: "list" } | { kind: "detail"; guide: Guide } | { kind: "edit"; guide: Guide };
+
+const newGuide = (): Guide => ({
+  id: `custom-guide-${Date.now()}`,
+  name: "",
+  origin: "custom",
+  categories: [],
+  exerciseIds: [],
+});
+
+function Button({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.button}>
+      <Text>{label}</Text>
+    </Pressable>
+  );
+}
+
+/** Lists Guides grouped by Category, shows a Guide and lets the user create, edit and delete Custom Guides. */
+export function GuidesScreen({ guides, exercises, onSave, onDelete }: GuidesScreenProps) {
+  const [view, setView] = useState<Mode>({ kind: "list" });
+  const nameOf = (id: string) => exercises.find((exercise) => exercise.id === id)?.name ?? id;
+  const toList = () => setView({ kind: "list" });
+
+  if (view.kind === "detail") {
+    const { guide } = view;
+    return (
+      <ScrollView contentContainerStyle={styles.screen}>
+        <Button label="Back" onPress={toList} />
+        <Text style={styles.title}>{guide.name}</Text>
+        <Text style={styles.muted}>{guide.categories.join(", ")}</Text>
+        {guide.exerciseIds.map((id, index) => (
+          <Text key={`${id}-${index}`} style={styles.itemText}>{`${index + 1}. ${nameOf(id)}`}</Text>
+        ))}
+        {guide.origin === "custom" && (
+          <View style={styles.row}>
+            <Button label="Edit" onPress={() => setView({ kind: "edit", guide })} />
+            <Button
+              label="Delete"
+              onPress={() => {
+                onDelete(guide.id);
+                toList();
+              }}
+            />
+          </View>
+        )}
+      </ScrollView>
+    );
+  }
+
+  if (view.kind === "edit") {
+    return (
+      <GuideEditor
+        guide={view.guide}
+        exercises={exercises}
+        onCancel={toList}
+        onSave={(guide) => {
+          onSave(guide);
+          toList();
+        }}
+      />
+    );
+  }
+
+  return (
+    <ScrollView contentContainerStyle={styles.screen}>
+      <Button label="New Guide" onPress={() => setView({ kind: "edit", guide: newGuide() })} />
+      {groupGuidesByCategory(guides).map(({ category, guides: inCategory }) => (
+        <View key={category}>
+          <Text style={styles.heading}>{category}</Text>
+          {inCategory.map((guide) => (
+            <Pressable key={guide.id} onPress={() => setView({ kind: "detail", guide })} style={styles.item}>
+              <Text style={styles.itemText}>{guide.name}</Text>
+            </Pressable>
+          ))}
+        </View>
+      ))}
+    </ScrollView>
+  );
+}
+
+interface GuideEditorProps {
+  guide: Guide;
+  exercises: Exercise[];
+  onSave: (guide: Guide) => void;
+  onCancel: () => void;
+}
+
+function GuideEditor({ guide, exercises, onSave, onCancel }: GuideEditorProps) {
+  const [draft, setDraft] = useState(guide);
+  const [errors, setErrors] = useState<string[]>([]);
+  const nameOf = (id: string) => exercises.find((exercise) => exercise.id === id)?.name ?? id;
+
+  const toggle = (category: Category) =>
+    setDraft({
+      ...draft,
+      categories: draft.categories.includes(category)
+        ? draft.categories.filter((c) => c !== category)
+        : [...draft.categories, category],
+    });
+
+  const move = (index: number, by: number) => {
+    const ids = [...draft.exerciseIds];
+    ids.splice(index + by, 0, ...ids.splice(index, 1));
+    setDraft({ ...draft, exerciseIds: ids });
+  };
+
+  const save = () => {
+    const found = validateGuide(draft);
+    setErrors(found);
+    if (found.length === 0) onSave(draft);
+  };
+
+  return (
+    <ScrollView contentContainerStyle={styles.screen}>
+      <TextInput
+        value={draft.name}
+        onChangeText={(name) => setDraft({ ...draft, name })}
+        placeholder="Guide name"
+        style={styles.input}
+      />
+      <View style={styles.row}>
+        {CATEGORIES.map((category) => (
+          <Pressable
+            key={category}
+            accessibilityRole="button"
+            accessibilityState={{ selected: draft.categories.includes(category) }}
+            onPress={() => toggle(category)}
+            style={[styles.chip, draft.categories.includes(category) && styles.chipOn]}
+          >
+            <Text style={draft.categories.includes(category) ? styles.chipTextOn : undefined}>{category}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Text style={styles.heading}>Exercises</Text>
+      {draft.exerciseIds.map((id, index) => (
+        <View key={`${id}-${index}`} style={styles.row}>
+          <Text style={styles.itemText}>{`${index + 1}. ${nameOf(id)}`}</Text>
+          {index > 0 && <Button label={`Move ${nameOf(id)} up`} onPress={() => move(index, -1)} />}
+          {index < draft.exerciseIds.length - 1 && (
+            <Button label={`Move ${nameOf(id)} down`} onPress={() => move(index, 1)} />
+          )}
+          <Button
+            label={`Remove ${nameOf(id)}`}
+            onPress={() => setDraft({ ...draft, exerciseIds: draft.exerciseIds.filter((_, i) => i !== index) })}
+          />
+        </View>
+      ))}
+      <Text style={styles.heading}>Add an Exercise</Text>
+      <View style={styles.row}>
+        {exercises.map((exercise) => (
+          <Button
+            key={exercise.id}
+            label={`Add ${exercise.name}`}
+            onPress={() => setDraft({ ...draft, exerciseIds: [...draft.exerciseIds, exercise.id] })}
+          />
+        ))}
+      </View>
+      {errors.map((error) => (
+        <Text key={error} style={styles.error}>
+          {error}
+        </Text>
+      ))}
+      <View style={styles.row}>
+        <Button label="Save" onPress={save} />
+        <Button label="Cancel" onPress={onCancel} />
+      </View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { padding: 16, gap: 12 },
+  title: { fontSize: 24, fontWeight: "bold" },
+  muted: { color: "#666" },
+  heading: { fontSize: 16, fontWeight: "bold", textTransform: "capitalize", marginTop: 8 },
+  item: { paddingVertical: 12, borderBottomWidth: 1, borderColor: "#ccc" },
+  itemText: { fontSize: 18 },
+  row: { flexDirection: "row", flexWrap: "wrap", gap: 8, alignItems: "center" },
+  button: { paddingHorizontal: 12, paddingVertical: 6, borderWidth: 1, borderRadius: 8 },
+  input: { borderWidth: 1, borderRadius: 8, padding: 12, fontSize: 16 },
+  chip: { paddingHorizontal: 12, paddingVertical: 6, borderWidth: 1, borderRadius: 16 },
+  chipOn: { backgroundColor: "#222" },
+  chipTextOn: { color: "#fff" },
+  error: { color: "#b00020" },
+});
