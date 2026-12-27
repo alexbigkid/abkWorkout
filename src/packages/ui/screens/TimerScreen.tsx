@@ -1,9 +1,18 @@
-import { type Clock, type PhaseName, type Timer, TimerEngine } from "@abkworkout/core";
+import {
+  type Clock,
+  type CueSettings,
+  type PhaseName,
+  type Timer,
+  TimerEngine,
+  createCueNotifier,
+} from "@abkworkout/core";
+import type { CuePlayer } from "@abkworkout/platform";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 const TICK_MS = 200;
+const ALL_CUES: CueSettings = { sound: true, vibration: true };
 
 const PHASE_LABELS: Record<PhaseName, string> = {
   prepare: "Prepare",
@@ -30,10 +39,13 @@ function Button({ label, onPress }: { label: string; onPress: () => void }) {
 interface TimerScreenProps {
   timers: Timer[];
   clock?: Clock;
+  /** Plays the cues at each Phase change; without it the Timer runs silently. */
+  cuePlayer?: CuePlayer;
+  cueSettings?: CueSettings;
 }
 
 /** Lists the Timers; the picked one runs with a countdown, Phase, Round and Cycle, and the screen stays awake. */
-export function TimerScreen({ timers, clock = Date }: TimerScreenProps) {
+export function TimerScreen({ timers, clock = Date, cuePlayer, cueSettings = ALL_CUES }: TimerScreenProps) {
   const [picked, setPicked] = useState<{ timer: Timer; engine: TimerEngine }>();
   const [, setTick] = useState(0);
   const redraw = () => setTick((tick) => tick + 1);
@@ -42,6 +54,11 @@ export function TimerScreen({ timers, clock = Date }: TimerScreenProps) {
   const running = state?.status === "running";
 
   const active = state?.status === "running" || state?.status === "paused";
+
+  const notify = useMemo(() => (cuePlayer ? createCueNotifier(cuePlayer) : undefined), [cuePlayer]);
+  useEffect(() => {
+    if (state) notify?.(state, cueSettings);
+  });
 
   useEffect(() => {
     if (!running) return;

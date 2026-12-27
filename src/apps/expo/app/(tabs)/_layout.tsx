@@ -7,6 +7,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="library" options={{ title: "Library" }} />
       <Tabs.Screen name="guides" options={{ title: "Guides" }} />
       <Tabs.Screen name="favorites" options={{ title: "Favorites" }} />
+      <Tabs.Screen name="settings" options={{ title: "Settings" }} />
     </Tabs>
   );
 }
