@@ -1,0 +1,8 @@
+[tools]
+node = "26"          # Metro, Expo CLI, Jest
+pnpm = "10"          # package manager
+just = "1"           # task runner
+java = "temurin-17"  # Gradle / Android builds
+
+[env]
+ANDROID_HOME = "{{env.HOME}}/Library/Android/sdk"  # Android Studio's default SDK folder on macOS

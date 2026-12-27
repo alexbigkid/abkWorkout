@@ -1,0 +1,16 @@
+{
+  "extends": ["expo/tsconfig.base.json", "../../../tsconfig.base.json"],
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "outDir": "dist",
+    "rootDir": ".",
+    "noEmit": false
+  },
+  "references": [
+    { "path": "../../packages/core" },
+    { "path": "../../packages/platform" },
+    { "path": "../../packages/ui" }
+  ],
+  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"],
+  "exclude": ["dist", "node_modules"]
+}

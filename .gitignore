@@ -33,3 +33,12 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# Node / Expo
+node_modules/
+.expo/
+dist/
+/src/apps/expo/ios/
+/src/apps/expo/android/
+.alertcopy-ref/
+.DS_Store
