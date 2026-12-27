@@ -4,10 +4,11 @@ import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-na
 
 interface LibraryScreenProps {
   exercises: Exercise[];
+  onSelect: (exercise: Exercise) => void;
 }
 
 /** Lists the Exercises of the Library with a name search and a Category filter. */
-export function LibraryScreen({ exercises }: LibraryScreenProps) {
+export function LibraryScreen({ exercises, onSelect }: LibraryScreenProps) {
   const [query, setQuery] = useState("");
   const [categories, setCategories] = useState<Category[]>([]);
 
@@ -37,10 +38,10 @@ export function LibraryScreen({ exercises }: LibraryScreenProps) {
         keyExtractor={(exercise) => exercise.id}
         ListEmptyComponent={<Text style={styles.empty}>No Exercises found</Text>}
         renderItem={({ item: exercise }) => (
-          <View style={styles.item}>
+          <Pressable accessibilityRole="button" onPress={() => onSelect(exercise)} style={styles.item}>
             <Text style={styles.itemText}>{exercise.name}</Text>
             <Text style={styles.itemCategories}>{exercise.categories.join(", ")}</Text>
-          </View>
+          </Pressable>
         )}
       />
     </View>
