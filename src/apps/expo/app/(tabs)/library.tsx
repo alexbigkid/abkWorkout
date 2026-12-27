@@ -1,11 +1,8 @@
-import { type Exercise, builtinContent, createExerciseRepository, withBuiltin } from "@abkworkout/core";
-import { nativeStorage } from "@abkworkout/platform";
+import { type Exercise, builtinContent } from "@abkworkout/core";
 import { LibraryScreen } from "@abkworkout/ui";
 import { type Href, useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
-
-const ignoreLog = () => undefined;
-const exerciseRepository = withBuiltin(builtinContent.exercises, createExerciseRepository(nativeStorage, ignoreLog));
+import { exerciseRepository } from "../../exerciseRepository";
 
 export default function LibraryTab() {
   const router = useRouter();

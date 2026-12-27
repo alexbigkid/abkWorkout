@@ -7,6 +7,8 @@ interface ExerciseScreenProps {
   exercise: Exercise;
 }
 
+const isHttps = (link: string) => link.startsWith("https://");
+
 /** Shows an Exercise: name, Categories, demo and the video played from its link. */
 export function ExerciseScreen({ exercise }: ExerciseScreenProps) {
   const [videoFailed, setVideoFailed] = useState(false);
@@ -18,9 +20,13 @@ export function ExerciseScreen({ exercise }: ExerciseScreenProps) {
       <Text style={styles.demo}>{exercise.demo}</Text>
       {videoFailed ? (
         <Text style={styles.message}>The video cannot be loaded. Check your internet connection.</Text>
-      ) : exercise.videoLink ? (
+      ) : isHttps(exercise.videoLink) ? (
         <View style={styles.video}>
-          <WebView source={{ uri: exercise.videoLink }} onError={() => setVideoFailed(true)} />
+          <WebView
+            source={{ uri: exercise.videoLink }}
+            onError={() => setVideoFailed(true)}
+            onHttpError={() => setVideoFailed(true)}
+          />
         </View>
       ) : null}
     </ScrollView>

@@ -1,12 +1,9 @@
-import { type Exercise, builtinContent, createExerciseRepository, withBuiltin } from "@abkworkout/core";
-import { nativeStorage } from "@abkworkout/platform";
+import type { Exercise } from "@abkworkout/core";
 import { ExerciseScreen } from "@abkworkout/ui";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Text } from "react-native";
-
-const ignoreLog = () => undefined;
-const exerciseRepository = withBuiltin(builtinContent.exercises, createExerciseRepository(nativeStorage, ignoreLog));
+import { exerciseRepository } from "../../exerciseRepository";
 
 export default function ExerciseRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -21,5 +18,5 @@ export default function ExerciseRoute() {
   }, [id]);
 
   if (exercise) return <ExerciseScreen exercise={exercise} />;
-  return failed ? <Text>This Exercise cannot be found.</Text> : null;
+  return <Text>{failed ? "This Exercise cannot be found." : "Loading..."}</Text>;
 }

@@ -26,6 +26,17 @@ describe("ExerciseScreen", () => {
     expect(screen.queryByTestId("video")).toBeNull();
   });
 
+  it("shows no video for a link that is not https", async () => {
+    await render(<ExerciseScreen exercise={{ ...pushup, videoLink: "http://example.com/pushup" }} />);
+    expect(screen.queryByTestId("video")).toBeNull();
+  });
+
+  it("shows the message when the video answers with an HTTP error", async () => {
+    await render(<ExerciseScreen exercise={pushup} />);
+    await act(async () => screen.getByTestId("video").props.onHttpError());
+    expect(screen.getByText("The video cannot be loaded. Check your internet connection.")).toBeTruthy();
+  });
+
   it("shows a message instead of the video when it cannot load", async () => {
     await render(<ExerciseScreen exercise={pushup} />);
     await act(async () => screen.getByTestId("video").props.onError());
