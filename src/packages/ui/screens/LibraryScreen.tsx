@@ -1,6 +1,6 @@
 import { CATEGORIES, type Category, type Exercise, filterExercises } from "@abkworkout/core";
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 interface LibraryScreenProps {
   exercises: Exercise[];
@@ -32,15 +32,17 @@ export function LibraryScreen({ exercises }: LibraryScreenProps) {
           </Pressable>
         ))}
       </View>
-      <ScrollView>
-        {shown.length === 0 ? <Text style={styles.empty}>No Exercises found</Text> : null}
-        {shown.map((exercise) => (
-          <View key={exercise.id} style={styles.item}>
+      <FlatList
+        data={shown}
+        keyExtractor={(exercise) => exercise.id}
+        ListEmptyComponent={<Text style={styles.empty}>No Exercises found</Text>}
+        renderItem={({ item: exercise }) => (
+          <View style={styles.item}>
             <Text style={styles.itemText}>{exercise.name}</Text>
             <Text style={styles.itemCategories}>{exercise.categories.join(", ")}</Text>
           </View>
-        ))}
-      </ScrollView>
+        )}
+      />
     </View>
   );
 }

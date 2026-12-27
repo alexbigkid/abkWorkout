@@ -13,7 +13,11 @@ export default function LibraryTab() {
   // Reload on every visit so a new Custom Exercise shows up.
   useFocusEffect(
     useCallback(() => {
-      void exerciseRepository.list().then(setExercises);
+      // On a storage failure the Library keeps showing the list it already has.
+      exerciseRepository
+        .list()
+        .then(setExercises)
+        .catch(() => undefined);
     }, []),
   );
 
