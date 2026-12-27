@@ -119,6 +119,20 @@ describe("TimerScreen", () => {
     expect(screen.getByText("Prepare")).toBeTruthy();
   });
 
+  it("offers New Timer and Edit only when the callbacks are given", async () => {
+    await fireEvent.press(screen.getByText("Change Timer"));
+    expect(screen.queryByText("New Timer")).toBeNull();
+    expect(screen.queryByLabelText("Edit Circuit")).toBeNull();
+
+    const onNew = jest.fn();
+    const onEdit = jest.fn();
+    await render(<TimerScreen timers={[circuit]} clock={clock} onNew={onNew} onEdit={onEdit} />);
+    await fireEvent.press(screen.getByText("New Timer"));
+    await fireEvent.press(screen.getByLabelText("Edit Circuit"));
+    expect(onNew).toHaveBeenCalled();
+    expect(onEdit).toHaveBeenCalledWith(circuit);
+  });
+
   it("shows Finished when all Phases are done", async () => {
     await fireEvent.press(screen.getByText("Start"));
     await advance(clock, 5 + 6 * 30);

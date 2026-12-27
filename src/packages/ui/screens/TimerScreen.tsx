@@ -1,17 +1,10 @@
-import { type Clock, type PhaseName, type Timer, TimerEngine } from "@abkworkout/core";
+import { type Clock, type Timer, TimerEngine } from "@abkworkout/core";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { PHASE_LABELS } from "./phaseLabels";
 
 const TICK_MS = 200;
-
-const PHASE_LABELS: Record<PhaseName, string> = {
-  prepare: "Prepare",
-  work: "Work",
-  rest: "Rest",
-  restBetweenCycles: "Rest between cycles",
-  cooldown: "Cooldown",
-};
 
 /** Formats seconds as m:ss; a part of a second counts as a full one. */
 function formatTime(seconds: number): string {
@@ -19,9 +12,9 @@ function formatTime(seconds: number): string {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
 }
 
-function Button({ label, onPress }: { label: string; onPress: () => void }) {
+function Button({ label, accessibilityLabel, onPress }: { label: string; accessibilityLabel?: string; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={styles.button}>
+    <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={onPress} style={styles.button}>
       <Text style={styles.buttonText}>{label}</Text>
     </Pressable>
   );
@@ -30,10 +23,14 @@ function Button({ label, onPress }: { label: string; onPress: () => void }) {
 interface TimerScreenProps {
   timers: Timer[];
   clock?: Clock;
+  /** Shows a New Timer button when given. */
+  onNew?: () => void;
+  /** Shows an Edit button on every Timer when given. */
+  onEdit?: (timer: Timer) => void;
 }
 
 /** Lists the Timers; the picked one runs with a countdown, Phase, Round and Cycle, and the screen stays awake. */
-export function TimerScreen({ timers, clock = Date }: TimerScreenProps) {
+export function TimerScreen({ timers, clock = Date, onNew, onEdit }: TimerScreenProps) {
   const [picked, setPicked] = useState<{ timer: Timer; engine: TimerEngine }>();
   const [, setTick] = useState(0);
   const redraw = () => setTick((tick) => tick + 1);
@@ -66,10 +63,14 @@ export function TimerScreen({ timers, clock = Date }: TimerScreenProps) {
     return (
       <View style={styles.screen}>
         {timers.map((item) => (
-          <Pressable key={item.id} accessibilityRole="button" onPress={() => setPicked({ timer: item, engine: new TimerEngine(item, clock) })} style={styles.item}>
-            <Text style={styles.itemText}>{item.name}</Text>
-          </Pressable>
+          <View key={item.id} style={styles.listRow}>
+            <Pressable accessibilityRole="button" onPress={() => setPicked({ timer: item, engine: new TimerEngine(item, clock) })} style={styles.item}>
+              <Text style={styles.itemText}>{item.name}</Text>
+            </Pressable>
+            {onEdit ? <Button label="Edit" accessibilityLabel={`Edit ${item.name}`} onPress={() => onEdit(item)} /> : null}
+          </View>
         ))}
+        {onNew ? <Button label="New Timer" onPress={onNew} /> : null}
       </View>
     );
   }
@@ -101,6 +102,7 @@ export function TimerScreen({ timers, clock = Date }: TimerScreenProps) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, alignItems: "center", justifyContent: "center", padding: 16, gap: 8 },
+  listRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   item: { padding: 16, borderWidth: 1, borderRadius: 8, minWidth: 240, alignItems: "center" },
   itemText: { fontSize: 18 },
   name: { fontSize: 20, fontWeight: "600" },
