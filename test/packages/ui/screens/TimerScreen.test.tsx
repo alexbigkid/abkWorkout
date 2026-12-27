@@ -1,0 +1,94 @@
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
+import type { Clock, Timer } from "@abkworkout/core";
+import { TimerScreen } from "@abkworkout/ui";
+
+jest.mock("expo-keep-awake", () => ({
+  activateKeepAwakeAsync: jest.fn(() => Promise.resolve()),
+  deactivateKeepAwake: jest.fn(() => Promise.resolve()),
+}));
+
+class FakeClock implements Clock {
+  time = 0;
+  now(): number {
+    return this.time;
+  }
+}
+
+const circuit: Timer = {
+  id: "t1",
+  name: "Circuit",
+  origin: "builtin",
+  phases: { prepare: 5, work: 20, rest: 10 },
+  rounds: 2,
+  cycles: 3,
+};
+
+async function advance(clock: FakeClock, seconds: number): Promise<void> {
+  clock.time += seconds * 1000;
+  await act(async () => {
+    jest.advanceTimersByTime(seconds * 1000);
+  });
+}
+
+describe("TimerScreen", () => {
+  let clock: FakeClock;
+
+  beforeEach(async () => {
+    jest.useFakeTimers();
+    jest.clearAllMocks();
+    clock = new FakeClock();
+    await render(<TimerScreen timers={[circuit]} clock={clock} />);
+    await fireEvent.press(screen.getByText("Circuit"));
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it("runs the Timer through its Phases with countdown, Round and Cycle", async () => {
+    await fireEvent.press(screen.getByText("Start"));
+    expect(screen.getByText("Prepare")).toBeTruthy();
+    expect(screen.getByText("0:05")).toBeTruthy();
+
+    await advance(clock, 6);
+    expect(screen.getByText("Work")).toBeTruthy();
+    expect(screen.getByText("0:19")).toBeTruthy();
+    expect(screen.getByText("Round 1 of 2")).toBeTruthy();
+    expect(screen.getByText("Cycle 1 of 3")).toBeTruthy();
+
+    await advance(clock, 20);
+    expect(screen.getByText("Rest")).toBeTruthy();
+  });
+
+  it("pauses, resumes and stops", async () => {
+    await fireEvent.press(screen.getByText("Start"));
+    await advance(clock, 7);
+    await fireEvent.press(screen.getByText("Pause"));
+    await advance(clock, 30);
+    expect(screen.getByText("0:18")).toBeTruthy();
+
+    await fireEvent.press(screen.getByText("Resume"));
+    await advance(clock, 1);
+    expect(screen.getByText("0:17")).toBeTruthy();
+
+    await fireEvent.press(screen.getByText("Stop"));
+    expect(screen.getByText("Start")).toBeTruthy();
+    expect(screen.queryByText("Work")).toBeNull();
+  });
+
+  it("keeps the screen awake only while the Timer runs", async () => {
+    expect(activateKeepAwakeAsync).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByText("Start"));
+    expect(activateKeepAwakeAsync).toHaveBeenCalledTimes(1);
+
+    await fireEvent.press(screen.getByText("Stop"));
+    expect(deactivateKeepAwake).toHaveBeenCalled();
+  });
+
+  it("shows Finished when all Phases are done", async () => {
+    await fireEvent.press(screen.getByText("Start"));
+    await advance(clock, 5 + 6 * 30);
+    expect(screen.getByText("Finished")).toBeTruthy();
+  });
+});
