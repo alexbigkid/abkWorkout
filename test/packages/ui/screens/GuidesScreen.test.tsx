@@ -104,3 +104,19 @@ describe("GuidesScreen", () => {
     expect(onSave).toHaveBeenCalledWith({ ...core, name: "Core 2", exerciseIds: ["e2"] });
   });
 });
+
+describe("GuidesScreen new Guide id", () => {
+  it("takes the id of a new Custom Guide from the injected factory", async () => {
+    const onSave = jest.fn();
+    await render(
+      <GuidesScreen guides={[]} exercises={exercises} onSave={onSave} onDelete={jest.fn()} newId={() => "custom-guide-test"} />,
+    );
+    await fireEvent.press(screen.getByRole("button", { name: "New Guide" }));
+    await fireEvent.changeText(screen.getByPlaceholderText("Guide name"), "Morning");
+    await fireEvent.press(screen.getByRole("button", { name: "cardio" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Add Plank" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Save" }));
+
+    expect(onSave.mock.calls[0][0]).toMatchObject({ id: "custom-guide-test" });
+  });
+});

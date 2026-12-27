@@ -14,12 +14,16 @@ interface GuidesScreenProps {
   exercises: Exercise[];
   onSave: (guide: Guide) => void;
   onDelete: (id: string) => void;
+  /** Creates the id of a new Custom Guide; defaults to a time based id. */
+  newId?: () => string;
 }
 
 type Mode = { kind: "list" } | { kind: "detail"; guide: Guide } | { kind: "edit"; guide: Guide };
 
-const newGuide = (): Guide => ({
-  id: `custom-guide-${Date.now()}`,
+const defaultNewId = () => `custom-guide-${Date.now()}`;
+
+const newGuide = (id: string): Guide => ({
+  id,
   name: "",
   origin: "custom",
   categories: [],
@@ -35,7 +39,7 @@ function Button({ label, onPress }: { label: string; onPress: () => void }) {
 }
 
 /** Lists Guides grouped by Category, shows a Guide and lets the user create, edit and delete Custom Guides. */
-export function GuidesScreen({ guides, exercises, onSave, onDelete }: GuidesScreenProps) {
+export function GuidesScreen({ guides, exercises, onSave, onDelete, newId = defaultNewId }: GuidesScreenProps) {
   const [view, setView] = useState<Mode>({ kind: "list" });
   const nameOf = (id: string) => exercises.find((exercise) => exercise.id === id)?.name ?? id;
   const toList = () => setView({ kind: "list" });
@@ -71,6 +75,7 @@ export function GuidesScreen({ guides, exercises, onSave, onDelete }: GuidesScre
       <GuideEditor
         guide={view.guide}
         exercises={exercises}
+        nameOf={nameOf}
         onCancel={toList}
         onSave={(guide) => {
           onSave(guide);
@@ -82,7 +87,7 @@ export function GuidesScreen({ guides, exercises, onSave, onDelete }: GuidesScre
 
   return (
     <ScrollView contentContainerStyle={styles.screen}>
-      <Button label="New Guide" onPress={() => setView({ kind: "edit", guide: newGuide() })} />
+      <Button label="New Guide" onPress={() => setView({ kind: "edit", guide: newGuide(newId()) })} />
       {groupGuidesByCategory(guides).map(({ category, guides: inCategory }) => (
         <View key={category}>
           <Text style={styles.heading}>{category}</Text>
@@ -100,14 +105,14 @@ export function GuidesScreen({ guides, exercises, onSave, onDelete }: GuidesScre
 interface GuideEditorProps {
   guide: Guide;
   exercises: Exercise[];
+  nameOf: (id: string) => string;
   onSave: (guide: Guide) => void;
   onCancel: () => void;
 }
 
-function GuideEditor({ guide, exercises, onSave, onCancel }: GuideEditorProps) {
+function GuideEditor({ guide, exercises, nameOf, onSave, onCancel }: GuideEditorProps) {
   const [draft, setDraft] = useState(guide);
   const [errors, setErrors] = useState<string[]>([]);
-  const nameOf = (id: string) => exercises.find((exercise) => exercise.id === id)?.name ?? id;
 
   const toggle = (category: Category) =>
     setDraft({
