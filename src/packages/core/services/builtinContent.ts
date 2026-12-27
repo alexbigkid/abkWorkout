@@ -30,8 +30,9 @@ function loadList<T extends { id: string; name: string }>(
     seen.add(item.id);
     try {
       for (const error of validate(item)) errors.push(`${label}: ${error}`);
-    } catch {
-      errors.push(`${label}: item has the wrong shape`);
+    } catch (error) {
+      // A validator throws a TypeError when a required field is missing, e.g. an entry that is not an object.
+      errors.push(`${label}: item has the wrong shape (${error instanceof Error ? error.message : String(error)})`);
     }
     return item;
   });

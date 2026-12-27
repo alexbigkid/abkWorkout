@@ -71,6 +71,12 @@ describe("loadBuiltinContent", () => {
     expect(() => loadBuiltinContent(data)).toThrow(/duplicate/);
   });
 
+  it("reports why an item of the wrong shape was rejected", () => {
+    const data = copy();
+    data.timers.push(null as never);
+    expect(() => loadBuiltinContent(data)).toThrow(/wrong shape \(Cannot read properties of undefined/);
+  });
+
   it("rejects a file of the wrong shape", () => {
     expect(() => loadBuiltinContent(null)).toThrow();
     expect(() => loadBuiltinContent({ timers: [], exercises: [] })).toThrow();
