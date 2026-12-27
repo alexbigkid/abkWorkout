@@ -41,4 +41,7 @@ dist/
 /src/apps/expo/ios/
 /src/apps/expo/android/
 .alertcopy-ref/
+# Stray tsc output; the packages are TypeScript only
+/src/packages/**/*.js
+/src/packages/**/*.d.ts
 .DS_Store

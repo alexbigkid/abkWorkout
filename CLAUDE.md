@@ -46,5 +46,6 @@ Every command runs through `just`; add a recipe first if one is missing. Run `ju
 
 - Use the terms of `CONTEXT.md`.
 - Unit tests live under `test/` with the same path and file name as the source plus `.test`.
+- Never run `tsc` directly, only `just typecheck`; plain `tsc` writes `.js` and `.d.ts` files next to the sources.
 - No `console` calls (ESLint `no-console`).
 - This repository uses SHA-256 object ids (`git rev-parse --show-object-format`). `actions/checkout` creates a SHA-1 repository and fails, so `ci.yml` checks out manually with `git init --object-format=sha256`.
