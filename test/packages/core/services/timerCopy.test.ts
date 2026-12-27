@@ -11,11 +11,18 @@ const builtin: Timer = {
 
 describe("timerToSave", () => {
   it("makes a Custom copy with the new id of an edited Built-in Timer", () => {
-    expect(timerToSave(builtin, "new-id")).toEqual({ ...builtin, id: "new-id", origin: "custom" });
+    expect(timerToSave(builtin, () => "new-id")).toEqual({ ...builtin, id: "new-id", origin: "custom" });
   });
 
-  it("keeps a Custom Timer as it is", () => {
+  it("keeps a Custom Timer as it is and asks for no id", () => {
     const custom: Timer = { ...builtin, origin: "custom" };
-    expect(timerToSave(custom, "new-id")).toBe(custom);
+    const newId = jest.fn(() => "new-id");
+    expect(timerToSave(custom, newId)).toBe(custom);
+    expect(newId).not.toHaveBeenCalled();
+  });
+
+  it("gives a new Timer an id", () => {
+    const created: Timer = { ...builtin, id: "", origin: "custom" };
+    expect(timerToSave(created, () => "new-id")).toEqual({ ...created, id: "new-id" });
   });
 });

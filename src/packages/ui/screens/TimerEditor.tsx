@@ -89,8 +89,7 @@ export function TimerEditor({ timer = NEW_TIMER, newId, onSave, onCancel }: Time
     const found = validateTimer(edited);
     setErrors(found);
     if (found.length > 0) return;
-    const id = newId();
-    onSave(timerToSave(timer.id === "" ? { ...edited, id } : edited, id));
+    onSave(timerToSave(edited, newId));
   };
 
   return (
