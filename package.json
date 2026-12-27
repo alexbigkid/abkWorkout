@@ -1,0 +1,22 @@
+{
+  "name": "abkworkout",
+  "private": true,
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=26 <27"
+  },
+  "packageManager": "pnpm@10.34.5",
+  "scripts": {},
+  "devDependencies": {
+    "@testing-library/react-native": "^14.0.1",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^26.0.0",
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "~57.0.2",
+    "eslint-import-resolver-typescript": "^4.4.5",
+    "jest": "^30.0.0",
+    "jest-expo": "~57.0.5",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.0"
+  }
+}
