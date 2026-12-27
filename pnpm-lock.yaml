@@ -117,7 +117,20 @@ importers:
         specifier: 2.2.0
         version: 2.2.0(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))
 
-  src/packages/ui: {}
+  src/packages/ui:
+    dependencies:
+      '@abkworkout/core':
+        specifier: workspace:*
+        version: link:../core
+      expo-keep-awake:
+        specifier: ~58.0.4
+        version: 58.0.4(expo@58.1.5)(react@19.3.0)
+      react:
+        specifier: 19.3.0
+        version: 19.3.0
+      react-native:
+        specifier: 0.88.2
+        version: 0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0)
 
 packages:
 
