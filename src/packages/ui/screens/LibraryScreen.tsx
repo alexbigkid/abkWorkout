@@ -2,7 +2,7 @@ import { CATEGORIES, type Category, type Exercise, filterExercises } from "@abkw
 import { useState } from "react";
 import { FavoriteButton } from "./FavoriteButton";
 import { useWideLayout } from "./useWideLayout";
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 interface LibraryScreenProps {
   exercises: Exercise[];
@@ -23,6 +23,13 @@ export function LibraryScreen({ exercises, favorites = [], onToggleFavorite }: L
 
   const shown = filterExercises(exercises, { query, categories });
   const picked = exercises.find((exercise) => exercise.id === pickedId);
+
+  const info = (exercise: Exercise) => (
+    <>
+      <Text style={styles.itemText}>{exercise.name}</Text>
+      <Text style={styles.itemCategories}>{exercise.categories.join(", ")}</Text>
+    </>
+  );
 
   const list = (
     <View style={wide ? styles.listPane : styles.screen}>
@@ -46,10 +53,13 @@ export function LibraryScreen({ exercises, favorites = [], onToggleFavorite }: L
         ListEmptyComponent={<Text style={styles.empty}>No Exercises found</Text>}
         renderItem={({ item: exercise }) => (
           <View style={styles.item}>
-            <Pressable disabled={!wide} onPress={() => setPickedId(exercise.id)} style={styles.itemInfo}>
-              <Text style={styles.itemText}>{exercise.name}</Text>
-              <Text style={styles.itemCategories}>{exercise.categories.join(", ")}</Text>
-            </Pressable>
+            {wide ? (
+              <Pressable onPress={() => setPickedId(exercise.id)} style={styles.itemInfo}>
+                {info(exercise)}
+              </Pressable>
+            ) : (
+              <View style={styles.itemInfo}>{info(exercise)}</View>
+            )}
             {onToggleFavorite ? (
               <FavoriteButton
                 name={exercise.name}
@@ -68,7 +78,7 @@ export function LibraryScreen({ exercises, favorites = [], onToggleFavorite }: L
   return (
     <View style={styles.wide}>
       {list}
-      <View style={styles.detailPane}>
+      <ScrollView style={styles.detailScroll} contentContainerStyle={styles.detailPane}>
         {picked ? (
           <>
             <Text style={styles.title}>{picked.name}</Text>
@@ -79,7 +89,7 @@ export function LibraryScreen({ exercises, favorites = [], onToggleFavorite }: L
         ) : (
           <Text style={styles.empty}>Select an Exercise</Text>
         )}
-      </View>
+      </ScrollView>
     </View>
   );
 }
@@ -88,7 +98,8 @@ const styles = StyleSheet.create({
   screen: { flex: 1, padding: 16, gap: 12 },
   wide: { flex: 1, flexDirection: "row" },
   listPane: { flex: 1, padding: 16, gap: 12, borderRightWidth: 1, borderColor: "#ccc" },
-  detailPane: { flex: 1, padding: 24, gap: 12 },
+  detailScroll: { flex: 1 },
+  detailPane: { padding: 24, gap: 12 },
   title: { fontSize: 24, fontWeight: "bold" },
   search: { borderWidth: 1, borderRadius: 8, padding: 12, fontSize: 16 },
   categories: { flexDirection: "row", flexWrap: "wrap", gap: 8 },

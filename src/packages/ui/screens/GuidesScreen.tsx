@@ -67,27 +67,27 @@ export function GuidesScreen({
     ) : null;
 
   const detailOf = (guide: Guide) => (
-      <ScrollView contentContainerStyle={styles.screen}>
-        {wide ? null : <Button label="Back" onPress={toList} />}
-        <Text style={styles.title}>{guide.name}</Text>
-        {heart(guide)}
-        <Text style={styles.muted}>{guide.categories.join(", ")}</Text>
-        {guide.exerciseIds.map((id, index) => (
-          <Text key={`${id}-${index}`} style={styles.itemText}>{`${index + 1}. ${nameOf(id)}`}</Text>
-        ))}
-        {guide.origin === "custom" && (
-          <View style={styles.row}>
-            <Button label="Edit" onPress={() => setView({ kind: "edit", guide })} />
-            <Button
-              label="Delete"
-              onPress={() => {
-                onDelete(guide.id);
-                toList();
-              }}
-            />
-          </View>
-        )}
-      </ScrollView>
+    <ScrollView contentContainerStyle={styles.screen}>
+      {wide ? null : <Button label="Back" onPress={toList} />}
+      <Text style={styles.title}>{guide.name}</Text>
+      {heart(guide)}
+      <Text style={styles.muted}>{guide.categories.join(", ")}</Text>
+      {guide.exerciseIds.map((id, index) => (
+        <Text key={`${id}-${index}`} style={styles.itemText}>{`${index + 1}. ${nameOf(id)}`}</Text>
+      ))}
+      {guide.origin === "custom" && (
+        <View style={styles.row}>
+          <Button label="Edit" onPress={() => setView({ kind: "edit", guide })} />
+          <Button
+            label="Delete"
+            onPress={() => {
+              onDelete(guide.id);
+              toList();
+            }}
+          />
+        </View>
+      )}
+    </ScrollView>
   );
 
   const list = (

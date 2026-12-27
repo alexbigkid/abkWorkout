@@ -108,10 +108,11 @@ describe("GuidesScreen", () => {
 
 describe("GuidesScreen on a tablet", () => {
   const onDelete = jest.fn();
+  const onSave = jest.fn();
 
   beforeEach(async () => {
     Dimensions.set({ window: { width: 1024, height: 768, scale: 2, fontScale: 1 } });
-    await render(<GuidesScreen guides={[fullBody, core]} exercises={exercises} onSave={jest.fn()} onDelete={onDelete} />);
+    await render(<GuidesScreen guides={[fullBody, core]} exercises={exercises} onSave={onSave} onDelete={onDelete} />);
   });
 
   afterEach(() => {
@@ -133,6 +134,21 @@ describe("GuidesScreen on a tablet", () => {
     expect(onDelete).toHaveBeenCalledWith("g2");
     expect(screen.getByText("Select a Guide")).toBeTruthy();
     expect(screen.getAllByText("Full body")).toHaveLength(2);
+  });
+
+  it("returns to the empty detail after a new Guide is cancelled or saved", async () => {
+    await fireEvent.press(screen.getByRole("button", { name: "New Guide" }));
+    expect(screen.getByPlaceholderText("Guide name")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByText("Select a Guide")).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole("button", { name: "New Guide" }));
+    await fireEvent.changeText(screen.getByPlaceholderText("Guide name"), "Morning");
+    await fireEvent.press(screen.getByRole("button", { name: "cardio" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Add Plank" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Save" }));
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("Select a Guide")).toBeTruthy();
   });
 });
 
