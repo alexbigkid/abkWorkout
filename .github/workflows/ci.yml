@@ -20,5 +20,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: jdx/mise-action@v2
-      - run: just setup --frozen-lockfile
+      - run: just setup
       - run: just check

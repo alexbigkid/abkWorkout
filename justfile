@@ -19,7 +19,7 @@ bootstrap:
     @just setup
 
 [group('setup')]
-[doc('Install the JS dependencies (pnpm); CI passes --frozen-lockfile')]
+[doc('Install the JS dependencies (pnpm); in CI pnpm uses the frozen lockfile on its own')]
 setup *args:
     {{mx}} pnpm install {{args}}
 
