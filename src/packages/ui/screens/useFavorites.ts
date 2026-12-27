@@ -11,10 +11,13 @@ export function useFavorites(repository: FavoritesRepository) {
 
   const toggle = useCallback(
     (id: string) => {
-      const change = favorites.includes(id) ? repository.remove(id) : repository.add(id);
-      change.then(reload, () => undefined);
+      // Decide from the stored ids, not the rendered ones, so quick taps do not repeat the same change.
+      repository
+        .list()
+        .then((ids) => (ids.includes(id) ? repository.remove(id) : repository.add(id)))
+        .then(reload, () => undefined);
     },
-    [favorites, repository, reload],
+    [repository, reload],
   );
 
   return { favorites, reload, toggle };

@@ -49,7 +49,8 @@ export default function GuidesTab() {
         guideRepository
           .remove(id)
           .then(() => favoritesRepository.remove(id))
-          .then(reload, () => undefined)
+          .catch(() => undefined)
+          .then(reload)
       }
     />
   );
