@@ -32,6 +32,12 @@ describe("buildSequence", () => {
     expect(sequence[1]).toEqual({ phase: "work", duration: 20, round: 1, cycle: 1 });
     expect(sequence[2]).toEqual({ phase: "rest", duration: 10, round: 1, cycle: 1 });
     expect(sequence.at(-1)).toEqual({ phase: "cooldown", duration: 30, round: 0, cycle: 0 });
+    expect(sequence.find((s) => s.phase === "restBetweenCycles")).toEqual({
+      phase: "restBetweenCycles",
+      duration: 60,
+      round: 0,
+      cycle: 1,
+    });
     expect(sequence.filter((s) => s.phase === "work")).toHaveLength(24);
     expect(sequence.filter((s) => s.phase === "restBetweenCycles")).toHaveLength(2);
     expect(total).toBe(5 + 3 * 8 * 30 + 2 * 60 + 30);
@@ -111,6 +117,35 @@ describe("TimerEngine", () => {
     engine.resume();
     clock.advance(1);
     expect(engine.getState()).toMatchObject({ status: "running", phase: "prepare", timeLeft: 2 });
+  });
+
+  it("ignores pause and resume in the wrong state", () => {
+    const clock = new FakeClock();
+    const engine = new TimerEngine(onlyPrepareAndWork, clock);
+
+    engine.pause();
+    engine.resume();
+    expect(engine.getState().status).toBe("idle");
+
+    engine.start();
+    clock.advance(1);
+    engine.resume();
+    expect(engine.getState()).toMatchObject({ status: "running", timeLeft: 4 });
+
+    engine.pause();
+    clock.advance(10);
+    engine.pause();
+    expect(engine.getState()).toMatchObject({ status: "paused", timeLeft: 4 });
+  });
+
+  it("restarts from the beginning when started again while running", () => {
+    const clock = new FakeClock();
+    const engine = new TimerEngine(onlyPrepareAndWork, clock);
+    engine.start();
+    clock.advance(3);
+    engine.start();
+
+    expect(engine.getState()).toMatchObject({ status: "running", phase: "prepare", timeLeft: 5 });
   });
 
   it("returns to idle on stop", () => {

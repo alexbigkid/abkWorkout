@@ -47,7 +47,7 @@ export function buildSequence(timer: Timer): Segment[] {
 /** Runs a Timer; the state is derived from the Clock, so no ticking is needed. */
 export class TimerEngine {
   private readonly sequence: Segment[];
-  private status: "idle" | "running" | "paused" = "idle";
+  private status: Exclude<EngineStatus, "finished"> = "idle";
   private elapsedMs = 0;
   private startedAt = 0;
 
