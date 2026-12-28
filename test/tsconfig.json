@@ -12,6 +12,7 @@
   "references": [
     { "path": "../src/packages/core" },
     { "path": "../src/packages/platform" },
-    { "path": "../src/packages/ui" }
+    { "path": "../src/packages/ui" },
+    { "path": "../src/apps/expo" }
   ]
 }
