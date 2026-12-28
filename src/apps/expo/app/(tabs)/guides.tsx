@@ -1,19 +1,29 @@
-import { type Exercise, type Guide, builtinContent, createGuideRepository, withBuiltin } from "@abkworkout/core";
+import {
+  type Exercise,
+  type Guide,
+  builtinContent,
+  createFavoritesRepository,
+  createGuideRepository,
+  withBuiltin,
+} from "@abkworkout/core";
 import { nativeStorage } from "@abkworkout/platform";
-import { GuidesScreen } from "@abkworkout/ui";
+import { GuidesScreen, useFavorites } from "@abkworkout/ui";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { exerciseRepository } from "../../exerciseRepository";
 
 const ignoreLog = () => undefined;
 const guideRepository = withBuiltin(builtinContent.guides, createGuideRepository(nativeStorage, ignoreLog));
+const favoritesRepository = createFavoritesRepository(nativeStorage, ignoreLog);
 
 export default function GuidesTab() {
+  const { favorites, reload: reloadFavorites, toggle } = useFavorites(favoritesRepository);
   const [guides, setGuides] = useState<Guide[]>(builtinContent.guides);
   const [exercises, setExercises] = useState<Exercise[]>(builtinContent.exercises);
 
   // On a storage failure the tab keeps showing the lists it already has.
   const reload = useCallback(() => {
+    reloadFavorites();
     guideRepository
       .list()
       .then(setGuides)
@@ -22,7 +32,7 @@ export default function GuidesTab() {
       .list()
       .then(setExercises)
       .catch(() => undefined);
-  }, []);
+  }, [reloadFavorites]);
 
   useFocusEffect(reload);
 
@@ -31,7 +41,16 @@ export default function GuidesTab() {
       guides={guides}
       exercises={exercises}
       onSave={(guide) => guideRepository.save(guide).then(reload, () => undefined)}
-      onDelete={(id) => guideRepository.remove(id).then(reload, () => undefined)}
+      favorites={favorites}
+      onToggleFavorite={toggle}
+      // A deleted Custom Guide leaves the Favorites too.
+      onDelete={(id) =>
+        guideRepository
+          .remove(id)
+          .then(() => favoritesRepository.remove(id))
+          .catch(() => undefined)
+          .then(reload)
+      }
     />
   );
 }

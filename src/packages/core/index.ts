@@ -5,6 +5,8 @@ export * from "./repositories/customRepository";
 export * from "./repositories/libraryRepository";
 export * from "./services/builtinContent";
 export * from "./services/exerciseFilter";
+export * from "./services/favorites";
 export * from "./services/guideGroups";
+export * from "./services/timerCopy";
 export * from "./services/timerEngine";
 export * from "./services/validation";

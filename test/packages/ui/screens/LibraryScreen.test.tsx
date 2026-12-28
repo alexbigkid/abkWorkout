@@ -1,3 +1,4 @@
+import { Dimensions } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import type { Exercise } from "@abkworkout/core";
 import { LibraryScreen } from "@abkworkout/ui";
@@ -64,5 +65,35 @@ describe("LibraryScreen", () => {
   it("says so when nothing matches", async () => {
     await fireEvent.changeText(screen.getByPlaceholderText("Search Exercises"), "zzz");
     expect(screen.getByText("No Exercises found")).toBeTruthy();
+  });
+});
+
+describe("LibraryScreen on a tablet", () => {
+  beforeEach(async () => {
+    Dimensions.set({ window: { width: 1024, height: 768, scale: 2, fontScale: 1 } });
+    await render(<LibraryScreen exercises={[pushup, squat, plank]} />);
+  });
+
+  afterEach(() => {
+    Dimensions.set({ window: { width: 750, height: 1334, scale: 2, fontScale: 1 } });
+  });
+
+  it("shows the list next to the detail of the picked Exercise", async () => {
+    expect(screen.getByText("Select an Exercise")).toBeTruthy();
+    await fireEvent.press(screen.getByText("Squat"));
+    expect(screen.queryByText("Select an Exercise")).toBeNull();
+    expect(screen.getAllByText("Squat")).toHaveLength(2);
+    expect(screen.getByText("Push-up")).toBeTruthy();
+    expect(screen.getByText("https://example.com")).toBeTruthy();
+  });
+});
+
+describe("LibraryScreen Favorites", () => {
+  it("shows a heart on every Exercise and toggles it", async () => {
+    const onToggleFavorite = jest.fn();
+    await render(<LibraryScreen exercises={[pushup, plank]} favorites={["e3"]} onToggleFavorite={onToggleFavorite} />);
+    expect(screen.getByRole("button", { name: "Favorite Plank" }).props.accessibilityState).toEqual({ selected: true });
+    await fireEvent.press(screen.getByRole("button", { name: "Favorite Push-up" }));
+    expect(onToggleFavorite).toHaveBeenCalledWith("e1");
   });
 });

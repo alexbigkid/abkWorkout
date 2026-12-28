@@ -37,6 +37,8 @@ Every command runs through `just`; add a recipe first if one is missing. Run `ju
 | `just setup` | Install the JS dependencies |
 | `just start` | Start the Expo dev server (press `i` for iOS, `a` for Android) |
 | `just run-ios` / `just run-android` | Build and run on the simulator / emulator |
+| `just run-ipad [device]` | Build and run on an iPad simulator (default `iPad Pro 13-inch (M5)`) |
+| `just run-android-tablet [avd]` | Build and run on an Android tablet emulator (default `Pixel_Tablet_API_37`); create that AVD once in Android Studio (Device Manager, Pixel Tablet, API 37), the machine only has the phone AVD `Medium_Phone_API_37.0` |
 | `just test` | Unit tests (Jest) |
 | `just typecheck` | `tsc -b` over all packages |
 | `just lint` | ESLint |
@@ -48,4 +50,5 @@ Every command runs through `just`; add a recipe first if one is missing. Run `ju
 - Unit tests live under `test/` with the same path and file name as the source plus `.test`.
 - Never run `tsc` directly, only `just typecheck`; plain `tsc` writes `.js` and `.d.ts` files next to the sources.
 - No `console` calls (ESLint `no-console`).
+- A native module used by a package (for example `@react-native-async-storage/async-storage`, `react-native-webview`) must also be declared in `src/apps/expo/package.json`: React Native links native modules only from the Expo app's own dependencies, so otherwise the app crashes at startup (unit tests do not see it).
 - This repository uses SHA-256 object ids (`git rev-parse --show-object-format`). `actions/checkout` creates a SHA-1 repository and fails, so `ci.yml` checks out manually with `git init --object-format=sha256`.

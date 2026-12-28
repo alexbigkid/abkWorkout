@@ -1,14 +1,22 @@
 import { CATEGORIES, type Category, type Exercise, filterExercises } from "@abkworkout/core";
 import { useState } from "react";
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { FavoriteButton } from "./FavoriteButton";
+import { useWideLayout } from "./useWideLayout";
+import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 interface LibraryScreenProps {
   exercises: Exercise[];
-  onSelect: (exercise: Exercise) => void;
+  /** The Favorite ids; with `onToggleFavorite` every Exercise gets a heart. */
+  favorites?: string[];
+  onToggleFavorite?: (id: string) => void;
+  /** Opens an Exercise on a narrow screen; a wide screen shows it in the detail pane. */
+  onSelect?: (exercise: Exercise) => void;
 }
 
 /** Lists the Exercises of the Library with a name search and a Category filter. */
-export function LibraryScreen({ exercises, onSelect }: LibraryScreenProps) {
+export function LibraryScreen({ exercises, favorites = [], onToggleFavorite, onSelect }: LibraryScreenProps) {
+  const wide = useWideLayout();
+  const [pickedId, setPickedId] = useState<string>();
   const [query, setQuery] = useState("");
   const [categories, setCategories] = useState<Category[]>([]);
 
@@ -16,9 +24,17 @@ export function LibraryScreen({ exercises, onSelect }: LibraryScreenProps) {
     setCategories((chosen) => (chosen.includes(category) ? chosen.filter((c) => c !== category) : [...chosen, category]));
 
   const shown = filterExercises(exercises, { query, categories });
+  const picked = exercises.find((exercise) => exercise.id === pickedId);
 
-  return (
-    <View style={styles.screen}>
+  const info = (exercise: Exercise) => (
+    <>
+      <Text style={styles.itemText}>{exercise.name}</Text>
+      <Text style={styles.itemCategories}>{exercise.categories.join(", ")}</Text>
+    </>
+  );
+
+  const list = (
+    <View style={wide ? styles.listPane : styles.screen}>
       <TextInput value={query} onChangeText={setQuery} placeholder="Search Exercises" style={styles.search} />
       <View style={styles.categories}>
         {CATEGORIES.map((category) => (
@@ -38,24 +54,62 @@ export function LibraryScreen({ exercises, onSelect }: LibraryScreenProps) {
         keyExtractor={(exercise) => exercise.id}
         ListEmptyComponent={<Text style={styles.empty}>No Exercises found</Text>}
         renderItem={({ item: exercise }) => (
-          <Pressable accessibilityRole="button" onPress={() => onSelect(exercise)} style={styles.item}>
-            <Text style={styles.itemText}>{exercise.name}</Text>
-            <Text style={styles.itemCategories}>{exercise.categories.join(", ")}</Text>
-          </Pressable>
+          <View style={styles.item}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => (wide ? setPickedId(exercise.id) : onSelect?.(exercise))}
+              style={styles.itemInfo}
+            >
+              {info(exercise)}
+            </Pressable>
+            {onToggleFavorite ? (
+              <FavoriteButton
+                name={exercise.name}
+                isFavorite={favorites.includes(exercise.id)}
+                onToggle={() => onToggleFavorite(exercise.id)}
+              />
+            ) : null}
+          </View>
         )}
       />
+    </View>
+  );
+
+  if (!wide) return list;
+
+  return (
+    <View style={styles.wide}>
+      {list}
+      <ScrollView style={styles.detailScroll} contentContainerStyle={styles.detailPane}>
+        {picked ? (
+          <>
+            <Text style={styles.title}>{picked.name}</Text>
+            <Text style={styles.itemCategories}>{picked.categories.join(", ")}</Text>
+            <Text>{picked.demo}</Text>
+            <Text>{picked.videoLink}</Text>
+          </>
+        ) : (
+          <Text style={styles.empty}>Select an Exercise</Text>
+        )}
+      </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, padding: 16, gap: 12 },
+  wide: { flex: 1, flexDirection: "row" },
+  listPane: { flex: 1, padding: 16, gap: 12, borderRightWidth: 1, borderColor: "#ccc" },
+  detailScroll: { flex: 1 },
+  detailPane: { padding: 24, gap: 12 },
+  title: { fontSize: 24, fontWeight: "bold" },
   search: { borderWidth: 1, borderRadius: 8, padding: 12, fontSize: 16 },
   categories: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: { paddingHorizontal: 12, paddingVertical: 6, borderWidth: 1, borderRadius: 16 },
   chipOn: { backgroundColor: "#222" },
   chipTextOn: { color: "#fff" },
-  item: { paddingVertical: 12, borderBottomWidth: 1, borderColor: "#ccc" },
+  item: { flexDirection: "row", alignItems: "center", paddingVertical: 12, borderBottomWidth: 1, borderColor: "#ccc" },
+  itemInfo: { flex: 1 },
   itemText: { fontSize: 18 },
   itemCategories: { color: "#666" },
   empty: { textAlign: "center", marginTop: 24 },
