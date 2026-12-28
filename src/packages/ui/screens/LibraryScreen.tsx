@@ -1,8 +1,9 @@
 import { CATEGORIES, type Category, type Exercise, filterExercises } from "@abkworkout/core";
 import { useState } from "react";
+import { ExerciseScreen } from "./ExerciseScreen";
 import { FavoriteButton } from "./FavoriteButton";
 import { useWideLayout } from "./useWideLayout";
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 interface LibraryScreenProps {
   exercises: Exercise[];
@@ -80,18 +81,9 @@ export function LibraryScreen({ exercises, favorites = [], onToggleFavorite, onS
   return (
     <View style={styles.wide}>
       {list}
-      <ScrollView style={styles.detailScroll} contentContainerStyle={styles.detailPane}>
-        {picked ? (
-          <>
-            <Text style={styles.title}>{picked.name}</Text>
-            <Text style={styles.itemCategories}>{picked.categories.join(", ")}</Text>
-            <Text>{picked.demo}</Text>
-            <Text>{picked.videoLink}</Text>
-          </>
-        ) : (
-          <Text style={styles.empty}>Select an Exercise</Text>
-        )}
-      </ScrollView>
+      <View style={styles.detailPane}>
+        {picked ? <ExerciseScreen exercise={picked} /> : <Text style={styles.empty}>Select an Exercise</Text>}
+      </View>
     </View>
   );
 }
@@ -100,9 +92,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, padding: 16, gap: 12 },
   wide: { flex: 1, flexDirection: "row" },
   listPane: { flex: 1, padding: 16, gap: 12, borderRightWidth: 1, borderColor: "#ccc" },
-  detailScroll: { flex: 1 },
-  detailPane: { padding: 24, gap: 12 },
-  title: { fontSize: 24, fontWeight: "bold" },
+  detailPane: { flex: 1 },
   search: { borderWidth: 1, borderRadius: 8, padding: 12, fontSize: 16 },
   categories: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: { paddingHorizontal: 12, paddingVertical: 6, borderWidth: 1, borderRadius: 16 },

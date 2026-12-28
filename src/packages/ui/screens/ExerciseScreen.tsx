@@ -38,6 +38,6 @@ const styles = StyleSheet.create({
   name: { fontSize: 24, fontWeight: "600" },
   categories: { color: "#666" },
   demo: { fontSize: 16 },
-  video: { height: 240 },
+  video: { aspectRatio: 16 / 9 },
   message: { color: "#a00" },
 });

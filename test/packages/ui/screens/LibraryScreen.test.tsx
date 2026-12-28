@@ -84,7 +84,7 @@ describe("LibraryScreen on a tablet", () => {
     expect(screen.queryByText("Select an Exercise")).toBeNull();
     expect(screen.getAllByText("Squat")).toHaveLength(2);
     expect(screen.getByText("Push-up")).toBeTruthy();
-    expect(screen.getByText("https://example.com")).toBeTruthy();
+    expect(screen.getByTestId("video").props.source).toEqual({ uri: "https://example.com" });
   });
 });
 
