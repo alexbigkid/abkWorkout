@@ -50,4 +50,5 @@ Every command runs through `just`; add a recipe first if one is missing. Run `ju
 - Unit tests live under `test/` with the same path and file name as the source plus `.test`.
 - Never run `tsc` directly, only `just typecheck`; plain `tsc` writes `.js` and `.d.ts` files next to the sources.
 - No `console` calls (ESLint `no-console`).
+- A native module used by a package (for example `@react-native-async-storage/async-storage`, `react-native-webview`) must also be declared in `src/apps/expo/package.json`: React Native links native modules only from the Expo app's own dependencies, so otherwise the app crashes at startup (unit tests do not see it).
 - This repository uses SHA-256 object ids (`git rev-parse --show-object-format`). `actions/checkout` creates a SHA-1 repository and fails, so `ci.yml` checks out manually with `git init --object-format=sha256`.
