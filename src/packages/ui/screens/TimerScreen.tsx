@@ -40,6 +40,10 @@ interface TimerScreenProps {
   onNew?: () => void;
   /** Shows an Edit button on every Timer when given. */
   onEdit?: (timer: Timer) => void;
+  /** Shows a Delete button on every Custom Timer when given. */
+  onDelete?: (timer: Timer) => void;
+  /** Opens this Timer ready to start instead of the list. */
+  initial?: Timer;
   /** The Favorite ids; with `onToggleFavorite` every Timer gets a heart. */
   favorites?: string[];
   onToggleFavorite?: (id: string) => void;
@@ -53,11 +57,15 @@ export function TimerScreen({
   cueSettings = ALL_CUES,
   onNew,
   onEdit,
+  onDelete,
+  initial,
   favorites = [],
   onToggleFavorite,
 }: TimerScreenProps) {
   const wide = useWideLayout();
-  const [picked, setPicked] = useState<{ timer: Timer; engine: TimerEngine }>();
+  const [picked, setPicked] = useState<{ timer: Timer; engine: TimerEngine } | undefined>(
+    initial ? { timer: initial, engine: new TimerEngine(initial, clock) } : undefined,
+  );
   const [, setTick] = useState(0);
   const redraw = () => setTick((tick) => tick + 1);
 
@@ -106,6 +114,9 @@ export function TimerScreen({
               />
             ) : null}
             {onEdit ? <Button label="Edit" accessibilityLabel={`Edit ${item.name}`} onPress={() => onEdit(item)} /> : null}
+            {onDelete && item.origin === "custom" ? (
+              <Button label="Delete" accessibilityLabel={`Delete ${item.name}`} onPress={() => onDelete(item)} />
+            ) : null}
           </View>
         ))}
         {onNew ? <Button label="New Timer" onPress={onNew} /> : null}

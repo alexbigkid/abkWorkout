@@ -53,6 +53,25 @@ describe("TimerTab", () => {
     expect(repository.save).toHaveBeenCalledWith({ ...circuit, id: "new-id", origin: "custom", rounds: 5 });
   });
 
+  it("shows why a Timer cannot be deleted", async () => {
+    const custom: Timer = { ...circuit, id: "c1", name: "Mine", origin: "custom" };
+    const onDelete = jest.fn().mockRejectedValue(new Error("Used by 2 Exercises"));
+    await render(<TimerTab repository={fakeRepository([custom])} newId={newId} onDelete={onDelete} />);
+
+    await fireEvent.press(await screen.findByLabelText("Delete Mine"));
+
+    expect(onDelete).toHaveBeenCalledWith("c1");
+    expect(await screen.findByText("Used by 2 Exercises")).toBeTruthy();
+  });
+
+  it("offers Delete for a Custom Timer only", async () => {
+    const custom: Timer = { ...circuit, id: "c1", name: "Mine", origin: "custom" };
+    await render(<TimerTab repository={fakeRepository([circuit, custom])} newId={newId} onDelete={jest.fn()} />);
+
+    expect(await screen.findByLabelText("Delete Mine")).toBeTruthy();
+    expect(screen.queryByLabelText("Delete Circuit")).toBeNull();
+  });
+
   it("returns to the list on cancel without saving", async () => {
     const repository = fakeRepository([circuit]);
     await render(<TimerTab repository={repository} newId={newId} />);
