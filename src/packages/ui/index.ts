@@ -1,3 +1,4 @@
+export * from "./screens/ExerciseScreen";
 export * from "./screens/FavoriteButton";
 export * from "./screens/FavoritesScreen";
 export * from "./screens/GuidesScreen";

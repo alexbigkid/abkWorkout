@@ -1,20 +1,15 @@
-import {
-  type Exercise,
-  builtinContent,
-  createExerciseRepository,
-  createFavoritesRepository,
-  withBuiltin,
-} from "@abkworkout/core";
+import { type Exercise, builtinContent, createFavoritesRepository } from "@abkworkout/core";
 import { nativeStorage } from "@abkworkout/platform";
 import { LibraryScreen, useFavorites } from "@abkworkout/ui";
-import { useFocusEffect } from "expo-router";
+import { type Href, useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
+import { exerciseRepository } from "../../exerciseRepository";
 
 const ignoreLog = () => undefined;
-const exerciseRepository = withBuiltin(builtinContent.exercises, createExerciseRepository(nativeStorage, ignoreLog));
 const favoritesRepository = createFavoritesRepository(nativeStorage, ignoreLog);
 
 export default function LibraryTab() {
+  const router = useRouter();
   const [exercises, setExercises] = useState<Exercise[]>(builtinContent.exercises);
   const { favorites, reload: reloadFavorites, toggle } = useFavorites(favoritesRepository);
 
@@ -30,5 +25,12 @@ export default function LibraryTab() {
     }, [reloadFavorites]),
   );
 
-  return <LibraryScreen exercises={exercises} favorites={favorites} onToggleFavorite={toggle} />;
+  return (
+    <LibraryScreen
+      exercises={exercises}
+      favorites={favorites}
+      onToggleFavorite={toggle}
+      onSelect={(exercise) => router.push(`/exercise/${exercise.id}` as Href)}
+    />
+  );
 }

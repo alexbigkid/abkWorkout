@@ -2,7 +2,6 @@ import {
   type Exercise,
   type Guide,
   builtinContent,
-  createExerciseRepository,
   createFavoritesRepository,
   createGuideRepository,
   withBuiltin,
@@ -11,10 +10,10 @@ import { nativeStorage } from "@abkworkout/platform";
 import { GuidesScreen, useFavorites } from "@abkworkout/ui";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
+import { exerciseRepository } from "../../exerciseRepository";
 
 const ignoreLog = () => undefined;
 const guideRepository = withBuiltin(builtinContent.guides, createGuideRepository(nativeStorage, ignoreLog));
-const exerciseRepository = withBuiltin(builtinContent.exercises, createExerciseRepository(nativeStorage, ignoreLog));
 const favoritesRepository = createFavoritesRepository(nativeStorage, ignoreLog);
 
 export default function GuidesTab() {

@@ -14,9 +14,17 @@ const pushup: Exercise = {
 const squat: Exercise = { ...pushup, id: "e2", name: "Squat", categories: ["lower body", "legs"] };
 const plank: Exercise = { ...pushup, id: "e3", name: "Plank", origin: "custom", categories: ["abs"] };
 
+const onSelect = jest.fn();
+
 describe("LibraryScreen", () => {
   beforeEach(async () => {
-    await render(<LibraryScreen exercises={[pushup, squat, plank]} />);
+    onSelect.mockClear();
+    await render(<LibraryScreen exercises={[pushup, squat, plank]} onSelect={onSelect} />);
+  });
+
+  it("opens an Exercise when it is tapped", async () => {
+    await fireEvent.press(screen.getByText("Squat"));
+    expect(onSelect).toHaveBeenCalledWith(squat);
   });
 
   it("lists Built-in and Custom Exercises", () => {
@@ -76,7 +84,7 @@ describe("LibraryScreen on a tablet", () => {
     expect(screen.queryByText("Select an Exercise")).toBeNull();
     expect(screen.getAllByText("Squat")).toHaveLength(2);
     expect(screen.getByText("Push-up")).toBeTruthy();
-    expect(screen.getByText("https://example.com")).toBeTruthy();
+    expect(screen.getByTestId("video").props.source).toEqual({ uri: "https://example.com" });
   });
 });
 

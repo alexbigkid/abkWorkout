@@ -7,7 +7,7 @@
     "outDir": "dist",
     "rootDir": ".."
   },
-  "include": ["**/*.ts", "**/*.tsx", "../src/packages/core/data/*.json"],
+  "include": ["**/*.ts", "**/*.tsx", "../src/apps/expo/exerciseRepository.ts", "../src/apps/expo/app/exercise/*.tsx", "../src/packages/core/data/*.json"],
   "exclude": ["dist", "node_modules"],
   "references": [
     { "path": "../src/packages/core" },
