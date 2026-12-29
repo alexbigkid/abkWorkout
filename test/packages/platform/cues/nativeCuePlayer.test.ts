@@ -3,9 +3,8 @@ import type { nativeCuePlayer as NativeCuePlayer } from "../../../../src/package
 type MockPlayer = { seekTo: jest.Mock; play: jest.Mock };
 
 /** Loads a fresh module and a fresh expo-audio mock so each test is independent. */
-function load() {
+function load(setAudioModeAsync: jest.Mock = jest.fn(() => Promise.resolve())) {
   const players: MockPlayer[] = [];
-  const setAudioModeAsync = jest.fn(() => Promise.resolve());
   let nativeCuePlayer!: typeof NativeCuePlayer;
   jest.isolateModules(() => {
     jest.doMock("expo-audio", () => ({
@@ -19,7 +18,7 @@ function load() {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     nativeCuePlayer = require("../../../../src/packages/platform/cues/nativeCuePlayer").nativeCuePlayer;
   });
-  return { nativeCuePlayer, players, setAudioModeAsync };
+  return { nativeCuePlayer, players };
 }
 
 describe("nativeCuePlayer.playSound", () => {
@@ -38,11 +37,19 @@ describe("nativeCuePlayer.playSound", () => {
     expect(players[0]!.play).toHaveBeenCalledTimes(2);
   });
 
-  it("respects silent mode and ducks other audio, set once", () => {
-    const { nativeCuePlayer, setAudioModeAsync } = load();
+  it("plays in silent mode and ducks other audio, set once", () => {
+    const setAudioModeAsync = jest.fn(() => Promise.resolve());
+    const { nativeCuePlayer } = load(setAudioModeAsync);
     nativeCuePlayer.playSound("phaseChange");
     nativeCuePlayer.playSound("countdown");
     expect(setAudioModeAsync).toHaveBeenCalledTimes(1);
-    expect(setAudioModeAsync).toHaveBeenCalledWith({ playsInSilentMode: false, interruptionMode: "duckOthers" });
+    expect(setAudioModeAsync).toHaveBeenCalledWith({ playsInSilentMode: true, interruptionMode: "duckOthers" });
+  });
+
+  it("still plays the cue and swallows the rejection when setting the audio mode fails", async () => {
+    const { nativeCuePlayer, players } = load(jest.fn(() => Promise.reject(new Error("impossible audio mode"))));
+    nativeCuePlayer.playSound("phaseChange");
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(players[0]!.play).toHaveBeenCalledTimes(1);
   });
 });

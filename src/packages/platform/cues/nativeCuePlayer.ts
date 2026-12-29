@@ -13,11 +13,13 @@ const players: Partial<Record<SoundCue, AudioPlayer>> = {};
 
 let audioModeSet = false;
 
-/** Sets the audio mode once: silent mode mutes the cues and other audio is ducked while a cue plays. */
+/** Sets the audio mode once: the cues play in silent mode (the Sound setting silences them) and other audio is ducked. */
 function ensureAudioMode(): void {
   if (audioModeSet) return;
   audioModeSet = true;
-  void setAudioModeAsync({ playsInSilentMode: false, interruptionMode: "duckOthers" });
+  setAudioModeAsync({ playsInSilentMode: true, interruptionMode: "duckOthers" }).catch(() => {
+    // The cue still plays with the default audio mode.
+  });
 }
 
 /** Returns the audio player of the cue, created on first use. */
