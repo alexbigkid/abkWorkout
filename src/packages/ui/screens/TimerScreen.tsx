@@ -1,12 +1,20 @@
-import { type Clock, type Timer, TimerEngine } from "@abkworkout/core";
+import {
+  type Clock,
+  type CueSettings,
+  type Timer,
+  TimerEngine,
+  createCueNotifier,
+} from "@abkworkout/core";
+import type { CuePlayer } from "@abkworkout/platform";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { FavoriteButton } from "./FavoriteButton";
 import { PHASE_LABELS } from "./phaseLabels";
 import { useWideLayout } from "./useWideLayout";
 
 const TICK_MS = 200;
+const ALL_CUES: CueSettings = { sound: true, vibration: true };
 
 /** Formats seconds as m:ss; a part of a second counts as a full one. */
 function formatTime(seconds: number): string {
@@ -25,6 +33,9 @@ function Button({ label, accessibilityLabel, onPress }: { label: string; accessi
 interface TimerScreenProps {
   timers: Timer[];
   clock?: Clock;
+  /** Plays the cues at each Phase change; without it the Timer runs silently. */
+  cuePlayer?: CuePlayer;
+  cueSettings?: CueSettings;
   /** Shows a New Timer button when given. */
   onNew?: () => void;
   /** Shows an Edit button on every Timer when given. */
@@ -35,7 +46,16 @@ interface TimerScreenProps {
 }
 
 /** Lists the Timers; the picked one runs with a countdown, Phase, Round and Cycle, and the screen stays awake. */
-export function TimerScreen({ timers, clock = Date, onNew, onEdit, favorites = [], onToggleFavorite }: TimerScreenProps) {
+export function TimerScreen({
+  timers,
+  clock = Date,
+  cuePlayer,
+  cueSettings = ALL_CUES,
+  onNew,
+  onEdit,
+  favorites = [],
+  onToggleFavorite,
+}: TimerScreenProps) {
   const wide = useWideLayout();
   const [picked, setPicked] = useState<{ timer: Timer; engine: TimerEngine }>();
   const [, setTick] = useState(0);
@@ -45,6 +65,11 @@ export function TimerScreen({ timers, clock = Date, onNew, onEdit, favorites = [
   const running = state?.status === "running";
 
   const active = state?.status === "running" || state?.status === "paused";
+
+  const notify = useMemo(() => (cuePlayer ? createCueNotifier(cuePlayer) : undefined), [cuePlayer]);
+  useEffect(() => {
+    if (state) notify?.(state, cueSettings);
+  });
 
   useEffect(() => {
     if (!running) return;

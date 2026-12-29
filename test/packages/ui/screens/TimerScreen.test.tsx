@@ -141,6 +141,30 @@ describe("TimerScreen", () => {
   });
 });
 
+describe("TimerScreen cues", () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it("asks the CuePlayer for a cue at each Phase change while the Timer runs", async () => {
+    jest.useFakeTimers();
+    const clock = new FakeClock();
+    const calls: string[] = [];
+    const cuePlayer = {
+      playSound: (cue: string) => calls.push(`sound:${cue}`),
+      vibrate: () => calls.push("vibrate"),
+    };
+    await render(<TimerScreen timers={[circuit]} clock={clock} cuePlayer={cuePlayer} />);
+    await fireEvent.press(screen.getByText("Circuit"));
+    await fireEvent.press(screen.getByText("Start"));
+    expect(calls).toEqual(["sound:phaseChange", "vibrate"]);
+
+    calls.length = 0;
+    await advance(clock, 5.5);
+    expect(calls).toEqual(["sound:phaseChange", "vibrate"]);
+  });
+});
+
 describe("TimerScreen on a tablet", () => {
   const countdownSize = () => StyleSheet.flatten(screen.getByText("0:05").props.style).fontSize;
 

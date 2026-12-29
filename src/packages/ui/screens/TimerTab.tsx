@@ -1,4 +1,5 @@
-import type { CustomRepository, Timer } from "@abkworkout/core";
+import type { CueSettings, CustomRepository, Timer } from "@abkworkout/core";
+import type { CuePlayer } from "@abkworkout/platform";
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { TimerEditor } from "./TimerEditor";
@@ -9,10 +10,12 @@ interface TimerTabProps {
   newId: () => string;
   favorites?: string[];
   onToggleFavorite?: (id: string) => void;
+  cuePlayer?: CuePlayer;
+  cueSettings?: CueSettings;
 }
 
 /** Lists the Timers and opens the editor to create or edit one; storage failures are shown as text. */
-export function TimerTab({ repository, newId, favorites, onToggleFavorite }: TimerTabProps) {
+export function TimerTab({ repository, newId, favorites, onToggleFavorite, cuePlayer, cueSettings }: TimerTabProps) {
   const [timers, setTimers] = useState<Timer[]>([]);
   // `undefined`: the editor is closed; `null`: it creates a new Timer.
   const [editing, setEditing] = useState<Timer | null>();
@@ -53,6 +56,8 @@ export function TimerTab({ repository, newId, favorites, onToggleFavorite }: Tim
           onEdit={setEditing}
           favorites={favorites}
           onToggleFavorite={onToggleFavorite}
+          cuePlayer={cuePlayer}
+          cueSettings={cueSettings}
         />
       )}
     </View>

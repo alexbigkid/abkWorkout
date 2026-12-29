@@ -13,8 +13,8 @@ function screens(): ScreenProps[] {
 }
 
 describe("TabsLayout", () => {
-  it("shows the four tabs with their labels", () => {
-    expect(screens().map((s) => s.options.title)).toEqual(["Timer", "Library", "Guides", "Favorites"]);
+  it("shows the five tabs with their labels", () => {
+    expect(screens().map((s) => s.options.title)).toEqual(["Timer", "Library", "Guides", "Favorites", "Settings"]);
   });
 
   it("draws no icon placeholder on any tab", () => {
