@@ -1,21 +1,23 @@
 import {
   type CueSettings,
-  builtinContent,
   createCueSettingsRepository,
   createFavoritesRepository,
-  createTimerRepository,
-  withBuiltin,
+  deleteTimer,
 } from "@abkworkout/core";
 import { nativeCuePlayer, nativeStorage } from "@abkworkout/platform";
 import { TimerTab, useFavorites } from "@abkworkout/ui";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
+import { listExercises } from "../../exerciseRepository";
+import { timerRepository } from "../../timerRepository";
 
 const ignoreLog = () => undefined;
-const timerRepository = withBuiltin(builtinContent.timers, createTimerRepository(nativeStorage, ignoreLog));
 const favoritesRepository = createFavoritesRepository(nativeStorage, ignoreLog);
 const cueSettingsRepository = createCueSettingsRepository(nativeStorage, ignoreLog);
 const newId = () => `custom-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
+/** Deletes the Timer unless an Exercise still uses it. */
+const onDelete = async (id: string) => deleteTimer(timerRepository, await listExercises(), id);
 
 export default function TimerTabRoute() {
   const { favorites, reload: reloadFavorites, toggle } = useFavorites(favoritesRepository);
@@ -32,6 +34,7 @@ export default function TimerTabRoute() {
     <TimerTab
       repository={timerRepository}
       newId={newId}
+      onDelete={onDelete}
       favorites={favorites}
       onToggleFavorite={toggle}
       cuePlayer={nativeCuePlayer}

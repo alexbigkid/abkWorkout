@@ -8,6 +8,8 @@ import { TimerScreen } from "./TimerScreen";
 interface TimerTabProps {
   repository: Pick<CustomRepository<Timer>, "list" | "save">;
   newId: () => string;
+  /** Deletes a Timer; a rejection shows its message (for example "Used by 2 Exercises"). Without it there is no Delete button. */
+  onDelete?: (id: string) => Promise<void>;
   favorites?: string[];
   onToggleFavorite?: (id: string) => void;
   cuePlayer?: CuePlayer;
@@ -15,7 +17,7 @@ interface TimerTabProps {
 }
 
 /** Lists the Timers and opens the editor to create or edit one; storage failures are shown as text. */
-export function TimerTab({ repository, newId, favorites, onToggleFavorite, cuePlayer, cueSettings }: TimerTabProps) {
+export function TimerTab({ repository, newId, onDelete, favorites, onToggleFavorite, cuePlayer, cueSettings }: TimerTabProps) {
   const [timers, setTimers] = useState<Timer[]>([]);
   // `undefined`: the editor is closed; `null`: it creates a new Timer.
   const [editing, setEditing] = useState<Timer | null>();
@@ -44,6 +46,15 @@ export function TimerTab({ repository, newId, favorites, onToggleFavorite, cuePl
       () => setError("The Timer could not be saved."),
     );
 
+  const remove = (timer: Timer) =>
+    onDelete?.(timer.id).then(
+      () => {
+        setError(undefined);
+        return reload();
+      },
+      (failure: unknown) => setError(failure instanceof Error ? failure.message : "The Timer could not be deleted."),
+    );
+
   return (
     <View style={styles.tab}>
       {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -54,6 +65,7 @@ export function TimerTab({ repository, newId, favorites, onToggleFavorite, cuePl
           timers={timers}
           onNew={() => setEditing(null)}
           onEdit={setEditing}
+          onDelete={onDelete ? remove : undefined}
           favorites={favorites}
           onToggleFavorite={onToggleFavorite}
           cuePlayer={cuePlayer}
