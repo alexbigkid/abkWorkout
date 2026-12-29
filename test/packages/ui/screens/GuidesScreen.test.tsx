@@ -1,3 +1,4 @@
+import { Dimensions } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import type { Exercise, Guide } from "@abkworkout/core";
 import { GuidesScreen } from "@abkworkout/ui";
@@ -102,6 +103,52 @@ describe("GuidesScreen", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Save" }));
 
     expect(onSave).toHaveBeenCalledWith({ ...core, name: "Core 2", exerciseIds: ["e2"] });
+  });
+});
+
+describe("GuidesScreen on a tablet", () => {
+  const onDelete = jest.fn();
+  const onSave = jest.fn();
+
+  beforeEach(async () => {
+    Dimensions.set({ window: { width: 1024, height: 768, scale: 2, fontScale: 1 } });
+    await render(<GuidesScreen guides={[fullBody, core]} exercises={exercises} onSave={onSave} onDelete={onDelete} />);
+  });
+
+  afterEach(() => {
+    Dimensions.set({ window: { width: 750, height: 1334, scale: 2, fontScale: 1 } });
+  });
+
+  it("shows the list next to the detail of the picked Guide", async () => {
+    expect(screen.getByText("Select a Guide")).toBeTruthy();
+    await fireEvent.press(screen.getByText("Core"));
+    expect(screen.getAllByText("Core")).toHaveLength(2);
+    expect(screen.getByText("1. Plank")).toBeTruthy();
+    expect(screen.getAllByText("Full body")).toHaveLength(2);
+    expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
+  });
+
+  it("keeps the list while a Custom Guide is deleted", async () => {
+    await fireEvent.press(screen.getByText("Core"));
+    await fireEvent.press(screen.getByRole("button", { name: "Delete" }));
+    expect(onDelete).toHaveBeenCalledWith("g2");
+    expect(screen.getByText("Select a Guide")).toBeTruthy();
+    expect(screen.getAllByText("Full body")).toHaveLength(2);
+  });
+
+  it("returns to the empty detail after a new Guide is cancelled or saved", async () => {
+    await fireEvent.press(screen.getByRole("button", { name: "New Guide" }));
+    expect(screen.getByPlaceholderText("Guide name")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByText("Select a Guide")).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole("button", { name: "New Guide" }));
+    await fireEvent.changeText(screen.getByPlaceholderText("Guide name"), "Morning");
+    await fireEvent.press(screen.getByRole("button", { name: "cardio" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Add Plank" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Save" }));
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("Select a Guide")).toBeTruthy();
   });
 });
 

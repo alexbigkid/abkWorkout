@@ -43,6 +43,16 @@ run-ios:
 run-android:
     {{mx}} {{expo}} expo run:android
 
+[group('dev')]
+[doc('Build and run on an iPad simulator, optional device name')]
+run-ipad device="iPad Pro 13-inch (M5)":
+    {{mx}} {{expo}} expo run:ios --device "{{device}}"
+
+[group('dev')]
+[doc('Build and run on an Android tablet emulator, optional AVD name')]
+run-android-tablet avd="Pixel_Tablet_API_37":
+    {{mx}} {{expo}} expo run:android --device "{{avd}}"
+
 [group('quality')]
 [doc('Run all unit tests')]
 test *args:

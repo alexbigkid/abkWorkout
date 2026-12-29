@@ -1,3 +1,4 @@
+import { Dimensions, StyleSheet } from "react-native";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import type { Clock, Timer } from "@abkworkout/core";
@@ -119,6 +120,20 @@ describe("TimerScreen", () => {
     expect(screen.getByText("Prepare")).toBeTruthy();
   });
 
+  it("offers New Timer and Edit only when the callbacks are given", async () => {
+    await fireEvent.press(screen.getByText("Change Timer"));
+    expect(screen.queryByText("New Timer")).toBeNull();
+    expect(screen.queryByLabelText("Edit Circuit")).toBeNull();
+
+    const onNew = jest.fn();
+    const onEdit = jest.fn();
+    await render(<TimerScreen timers={[circuit]} clock={clock} onNew={onNew} onEdit={onEdit} />);
+    await fireEvent.press(screen.getByText("New Timer"));
+    await fireEvent.press(screen.getByLabelText("Edit Circuit"));
+    expect(onNew).toHaveBeenCalled();
+    expect(onEdit).toHaveBeenCalledWith(circuit);
+  });
+
   it("shows Finished when all Phases are done", async () => {
     await fireEvent.press(screen.getByText("Start"));
     await advance(clock, 5 + 6 * 30);
@@ -147,5 +162,33 @@ describe("TimerScreen cues", () => {
     calls.length = 0;
     await advance(clock, 5.5);
     expect(calls).toEqual(["sound:phaseChange", "vibrate"]);
+  });
+});
+
+describe("TimerScreen on a tablet", () => {
+  const countdownSize = () => StyleSheet.flatten(screen.getByText("0:05").props.style).fontSize;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  afterEach(() => {
+    Dimensions.set({ window: { width: 750, height: 1334, scale: 2, fontScale: 1 } });
+  });
+
+  async function startCircuit() {
+    await render(<TimerScreen timers={[circuit]} clock={new FakeClock()} />);
+    await fireEvent.press(screen.getByText("Circuit"));
+    await fireEvent.press(screen.getByText("Start"));
+  }
+
+  it("shows a larger countdown than on a phone", async () => {
+    await startCircuit();
+    const phoneSize = countdownSize();
+    await screen.unmount();
+
+    Dimensions.set({ window: { width: 1024, height: 768, scale: 2, fontScale: 1 } });
+    await startCircuit();
+    expect(countdownSize()).toBeGreaterThan(phoneSize);
   });
 });

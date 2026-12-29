@@ -7,6 +7,8 @@ import {
   validateGuide,
 } from "@abkworkout/core";
 import { useState } from "react";
+import { FavoriteButton } from "./FavoriteButton";
+import { useWideLayout } from "./useWideLayout";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 interface GuidesScreenProps {
@@ -14,6 +16,9 @@ interface GuidesScreenProps {
   exercises: Exercise[];
   onSave: (guide: Guide) => void;
   onDelete: (id: string) => void;
+  /** The Favorite ids; with `onToggleFavorite` every Guide gets a heart. */
+  favorites?: string[];
+  onToggleFavorite?: (id: string) => void;
   /** Creates the id of a new Custom Guide; defaults to a time based id. */
   newId?: () => string;
 }
@@ -39,40 +44,77 @@ function Button({ label, onPress }: { label: string; onPress: () => void }) {
 }
 
 /** Lists Guides grouped by Category, shows a Guide and lets the user create, edit and delete Custom Guides. */
-export function GuidesScreen({ guides, exercises, onSave, onDelete, newId = defaultNewId }: GuidesScreenProps) {
+export function GuidesScreen({
+  guides,
+  exercises,
+  onSave,
+  onDelete,
+  favorites = [],
+  onToggleFavorite,
+  newId = defaultNewId,
+}: GuidesScreenProps) {
+  const wide = useWideLayout();
   const [view, setView] = useState<Mode>({ kind: "list" });
   const nameOf = (id: string) => exercises.find((exercise) => exercise.id === id)?.name ?? id;
   const toList = () => setView({ kind: "list" });
+  const heart = (guide: Guide) =>
+    onToggleFavorite ? (
+      <FavoriteButton
+        name={guide.name}
+        isFavorite={favorites.includes(guide.id)}
+        onToggle={() => onToggleFavorite(guide.id)}
+      />
+    ) : null;
 
-  if (view.kind === "detail") {
-    const { guide } = view;
-    return (
-      <ScrollView contentContainerStyle={styles.screen}>
-        <Button label="Back" onPress={toList} />
-        <Text style={styles.title}>{guide.name}</Text>
-        <Text style={styles.muted}>{guide.categories.join(", ")}</Text>
-        {guide.exerciseIds.map((id, index) => (
-          <Text key={`${id}-${index}`} style={styles.itemText}>{`${index + 1}. ${nameOf(id)}`}</Text>
-        ))}
-        {guide.origin === "custom" && (
-          <View style={styles.row}>
-            <Button label="Edit" onPress={() => setView({ kind: "edit", guide })} />
-            <Button
-              label="Delete"
-              onPress={() => {
-                onDelete(guide.id);
-                toList();
-              }}
-            />
-          </View>
-        )}
-      </ScrollView>
-    );
-  }
+  const detailOf = (guide: Guide) => (
+    <ScrollView contentContainerStyle={styles.screen}>
+      {wide ? null : <Button label="Back" onPress={toList} />}
+      <Text style={styles.title}>{guide.name}</Text>
+      {heart(guide)}
+      <Text style={styles.muted}>{guide.categories.join(", ")}</Text>
+      {guide.exerciseIds.map((id, index) => (
+        <Text key={`${id}-${index}`} style={styles.itemText}>{`${index + 1}. ${nameOf(id)}`}</Text>
+      ))}
+      {guide.origin === "custom" && (
+        <View style={styles.row}>
+          <Button label="Edit" onPress={() => setView({ kind: "edit", guide })} />
+          <Button
+            label="Delete"
+            onPress={() => {
+              onDelete(guide.id);
+              toList();
+            }}
+          />
+        </View>
+      )}
+    </ScrollView>
+  );
 
-  if (view.kind === "edit") {
-    return (
+  const list = (
+    <ScrollView style={wide ? styles.listPane : undefined} contentContainerStyle={styles.screen}>
+      <Button label="New Guide" onPress={() => setView({ kind: "edit", guide: newGuide(newId()) })} />
+      {groupGuidesByCategory(guides).map(({ category, guides: inCategory }) => (
+        <View key={category}>
+          <Text style={styles.heading}>{category}</Text>
+          {inCategory.map((guide) => (
+            <View key={guide.id} style={styles.listRow}>
+              <Pressable onPress={() => setView({ kind: "detail", guide })} style={styles.item}>
+                <Text style={styles.itemText}>{guide.name}</Text>
+              </Pressable>
+              {heart(guide)}
+            </View>
+          ))}
+        </View>
+      ))}
+    </ScrollView>
+  );
+
+  const pane =
+    view.kind === "detail" ? (
+      detailOf(view.guide)
+    ) : view.kind === "edit" ? (
       <GuideEditor
+        key={view.guide.id}
         guide={view.guide}
         exercises={exercises}
         nameOf={nameOf}
@@ -82,23 +124,15 @@ export function GuidesScreen({ guides, exercises, onSave, onDelete, newId = defa
           toList();
         }}
       />
-    );
-  }
+    ) : null;
+
+  if (!wide) return pane ?? list;
 
   return (
-    <ScrollView contentContainerStyle={styles.screen}>
-      <Button label="New Guide" onPress={() => setView({ kind: "edit", guide: newGuide(newId()) })} />
-      {groupGuidesByCategory(guides).map(({ category, guides: inCategory }) => (
-        <View key={category}>
-          <Text style={styles.heading}>{category}</Text>
-          {inCategory.map((guide) => (
-            <Pressable key={guide.id} onPress={() => setView({ kind: "detail", guide })} style={styles.item}>
-              <Text style={styles.itemText}>{guide.name}</Text>
-            </Pressable>
-          ))}
-        </View>
-      ))}
-    </ScrollView>
+    <View style={styles.wide}>
+      {list}
+      <View style={styles.detailPane}>{pane ?? <Text style={styles.muted}>Select a Guide</Text>}</View>
+    </View>
   );
 }
 
@@ -194,10 +228,14 @@ function GuideEditor({ guide, exercises, nameOf, onSave, onCancel }: GuideEditor
 
 const styles = StyleSheet.create({
   screen: { padding: 16, gap: 12 },
+  wide: { flex: 1, flexDirection: "row" },
+  listPane: { flex: 1, borderRightWidth: 1, borderColor: "#ccc" },
+  detailPane: { flex: 1 },
   title: { fontSize: 24, fontWeight: "bold" },
   muted: { color: "#666" },
   heading: { fontSize: 16, fontWeight: "bold", textTransform: "capitalize", marginTop: 8 },
-  item: { paddingVertical: 12, borderBottomWidth: 1, borderColor: "#ccc" },
+  listRow: { flexDirection: "row", alignItems: "center" },
+  item: { flex: 1, paddingVertical: 12, borderBottomWidth: 1, borderColor: "#ccc" },
   itemText: { fontSize: 18 },
   row: { flexDirection: "row", flexWrap: "wrap", gap: 8, alignItems: "center" },
   button: { paddingHorizontal: 12, paddingVertical: 6, borderWidth: 1, borderRadius: 8 },

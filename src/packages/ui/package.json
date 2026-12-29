@@ -8,6 +8,7 @@
     "@abkworkout/core": "workspace:*",
     "expo-keep-awake": "~58.0.4",
     "react": "19.3.0",
-    "react-native": "0.88.2"
+    "react-native": "0.88.2",
+    "react-native-webview": "14.0.1"
   }
 }
